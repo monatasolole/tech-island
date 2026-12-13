@@ -1,6 +1,6 @@
 # Tech Island
 
-Dokumentasi lengkap Chapter 1 (Bahasa Indonesia + English, Markdown + PDF): [docs/README.md](docs/README.md).
+Dokumentasi lengkap Chapter 1 dan Chapter 2 (Bahasa Indonesia + English, Markdown + PDF): [docs/README.md](docs/README.md).
 
 Fondasi Next.js App Router + TypeScript untuk map 3D interaktif. Scene memakai map `jujutsu_shenanigans_map.glb` dan karakter `pinguin_boby.glb` dengan clip `Walking.004` (loop, 1,67 detik, time scale 1).
 
@@ -29,7 +29,7 @@ Seluruh styling UI menggunakan utility Tailwind di komponen, termasuk responsive
 
 ## Stack
 
-Dependency mengikuti interactive-gallery: Next.js, React, Three.js, React Three Fiber, Drei, GSAP, Zustand, Tailwind CSS, TypeScript. GSAP tersedia untuk transisi berikutnya; gerakan karakter saat ini menggunakan useFrame dengan delta dalam detik.
+Dependency mengikuti interactive-gallery: Next.js, React, Three.js, React Three Fiber, Drei, GSAP, Zustand, Tailwind CSS, TypeScript. GSAP mengatur animasi menu dan transisi kamera; gerakan karakter menggunakan useFrame dengan delta dalam detik.
 
 ## Komponen reusable
 
