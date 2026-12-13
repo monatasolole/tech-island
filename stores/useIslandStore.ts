@@ -1,9 +1,18 @@
 import { create } from "zustand";
+import type { BuildingCategoryFilter } from "@/types/building";
 
 type IslandState = {
   isWalking: boolean;
   cameraResetKey: number;
   staticPoses: Record<string, boolean>;
+  focusedBuildingId: string | null;
+  followedCharacterId: string | null;
+  characterPov: "front" | "back";
+  toggleCharacterPov: () => void;
+  followCharacter: (id: string | null) => void;
+  focusBuilding: (id: string | null) => void;
+  selectedBuildingCategory: BuildingCategoryFilter;
+  selectBuildingCategory: (category: BuildingCategoryFilter) => void;
   togglePose: (id: string) => void;
   toggleWalking: () => void;
   resetCamera: () => void;
@@ -13,6 +22,14 @@ export const useIslandStore = create<IslandState>((set) => ({
   isWalking: true,
   cameraResetKey: 0,
   staticPoses: {},
+  focusedBuildingId: null,
+  followedCharacterId: null,
+  characterPov: "front",
+  toggleCharacterPov: () => set((state) => state.followedCharacterId ? { characterPov: state.characterPov === "front" ? "back" : "front" } : {}),
+  followCharacter: (id) => set({ followedCharacterId: id, focusedBuildingId: null, characterPov: "front" }),
+  focusBuilding: (id) => set({ focusedBuildingId: id, followedCharacterId: null }),
+  selectedBuildingCategory: "all",
+  selectBuildingCategory: (category) => set({ selectedBuildingCategory: category }),
   togglePose: (id) => set((state) => ({ staticPoses: { ...state.staticPoses, [id]: !state.staticPoses[id] } })),
   toggleWalking: () => set((state) => ({ isWalking: !state.isWalking })),
   resetCamera: () => set((state) => ({ cameraResetKey: state.cameraResetKey + 1 })),

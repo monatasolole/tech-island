@@ -43,6 +43,24 @@ for (const file of files) {
     gltf.scene.scale.setScalar(scale);
     gltf.scene.position.set(-center.x * scale, -bounds.min.y * scale, -center.z * scale);
     gltf.scene.updateMatrixWorld(true);
+    if (process.argv.includes('--buildings')) {
+      const objects=[];
+      gltf.scene.traverse(child => {
+        if (!child.isMesh) return;
+        const box = new Box3().setFromObject(child);
+        const extent = box.getSize(new Vector3());
+        objects.push({child,box,extent,center:box.getCenter(new Vector3())});
+      });
+      const roofs=objects.filter(o=>o.child.name.includes('Part205Mtl')&&o.box.min.y>3&&o.extent.x>0.8&&o.extent.z>0.8&&o.extent.y<0.15);
+      const unique=[];
+      for(const roof of roofs.sort((a,b)=>b.box.max.y-a.box.max.y)) {
+        if(unique.some(o=>Math.abs(o.center.x-roof.center.x)<0.45&&Math.abs(o.center.z-roof.center.z)<0.45))continue;
+        unique.push(roof);
+        const walls=objects.filter(o=>!o.child.name.includes('Part205Mtl')&&Math.abs(o.center.x-roof.center.x)<0.85&&Math.abs(o.center.z-roof.center.z)<0.85&&o.box.max.y>roof.box.max.y-0.3&&o.box.max.y<roof.box.max.y+0.3).sort((a,b)=>(b.extent.x*b.extent.y+b.extent.z*b.extent.y+b.extent.x*b.extent.z)-(a.extent.x*a.extent.y+a.extent.z*a.extent.y+a.extent.x*a.extent.z));
+        console.log(roof.child.name, 'center/top',roof.center.x.toFixed(2),roof.center.z.toFixed(2),(roof.box.max.y-2.78142437).toFixed(2), 'trim',walls.slice(0,2).map(o=>o.child.material.color.getHexString()+':'+o.child.material.name));
+      }
+      continue;
+    }
     if (process.argv.includes('--roads')) {
       gltf.scene.traverse(child => {
         if (!child.isMesh) return;

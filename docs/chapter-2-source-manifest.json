@@ -1,0 +1,112 @@
+{
+  "chapter": 2,
+  "version": "2.0",
+  "date": "2026-12-13",
+  "files": [
+    {
+      "path": "types/building.ts",
+      "sha256": "ce224a7827d96d9380d1940c96bb69df933af664a86b2d7cac8a15fd1b843db0",
+      "lines": 12
+    },
+    {
+      "path": "config/buildingCategories.ts",
+      "sha256": "680b9c51369f3ae3828a3210a226b6fa8dad0212e08a7d333b7cb372791e0fe8",
+      "lines": 11
+    },
+    {
+      "path": "config/buildings.ts",
+      "sha256": "7eda4e50b1e617a876c4526ea41819e885ebddd50d4a8ab72a0587a933c2e1e3",
+      "lines": 15
+    },
+    {
+      "path": "config/buildingDetails.ts",
+      "sha256": "9a4393a7ad3f7b3fd1adc6c1d95c3a71312501c9de64483e6056bc7cd2145862",
+      "lines": 12
+    },
+    {
+      "path": "stores/useIslandStore.ts",
+      "sha256": "6cf1276a71bf11dabf88baae80633ac35e200d874f211d5e123cbac1e4bf47d0",
+      "lines": 36
+    },
+    {
+      "path": "components/island/IslandExperience.tsx",
+      "sha256": "fce0eb0b2fac1e2f9db40c24dde8193faf31eee551296a844ddf68a32b46c8e7",
+      "lines": 47
+    },
+    {
+      "path": "components/island/IslandScene.tsx",
+      "sha256": "fea533aafcad4e435a4dfbb168cde848f71842f1bb10d485f7c27336e77b2ca3",
+      "lines": 28
+    },
+    {
+      "path": "components/island/BuildingCategoryIcon.tsx",
+      "sha256": "523b603d90f8a8886c69f91e57a323c1b2cca35be4a06d962115c43ef033f775",
+      "lines": 17
+    },
+    {
+      "path": "components/island/BuildingCategoryMenu.tsx",
+      "sha256": "82ac915d7fb356f8200ca8efcf9640c75b0d753e33a9e787167c903dc534fade",
+      "lines": 70
+    },
+    {
+      "path": "components/island/BuildingPopovers.tsx",
+      "sha256": "f2bf1ac983186230ec5bd47647bcb8ff61ca8dc9bf0c63cfab4252bc265e8214",
+      "lines": 29
+    },
+    {
+      "path": "components/island/BuildingLabelAnchors.tsx",
+      "sha256": "fc533e6e198f21e6572a5f3f63b3f78c14e16a84dc83da84887441e89974fe89",
+      "lines": 25
+    },
+    {
+      "path": "components/island/BuildingFocusPanel.tsx",
+      "sha256": "a670139b2161663eb3cf3e4b506a9575097061fdd19d6ff2daead32d74484752",
+      "lines": 34
+    },
+    {
+      "path": "components/three/SceneLighting.tsx",
+      "sha256": "e94d51741d54c53a69f7201a3d88943936a8e67802107b57bcba8010ef03ae20",
+      "lines": 33
+    },
+    {
+      "path": "lib/buildingVisibility.ts",
+      "sha256": "fb7b8af76c38d1c219cc9037c72d15ec0e86be43b2ad0eb347509458f08a55ee",
+      "lines": 77
+    },
+    {
+      "path": "lib/characterTracking.ts",
+      "sha256": "903b38071dcb5a9fb0d3be7a4e76c0cdb7330be5f303b221f45dd20d5de9e474",
+      "lines": 4
+    },
+    {
+      "path": "lib/followCameraCollision.ts",
+      "sha256": "04e4400e0d09ab5020b397fff5a57bbc12a75f7bc8324cf0885ae02f96a0d78b",
+      "lines": 22
+    },
+    {
+      "path": "components/island/IslandCamera.tsx",
+      "sha256": "ccdc08de23c926712f22e9f4a021614ec016c40685d7a9f336f41bc9a830a2c2",
+      "lines": 300
+    },
+    {
+      "path": "components/island/PathCharacter.tsx",
+      "sha256": "f34c6556c964ce5017542f9f047a6559c29b81fed19fbb4a2a61cfa0fd1e4a51",
+      "lines": 126
+    },
+    {
+      "path": "components/island/CharacterPopovers.tsx",
+      "sha256": "c932dd58dda17ef5b7c5554c89f92ee042302dd8cbefe4f69c0822180f637e6a",
+      "lines": 36
+    },
+    {
+      "path": "components/island/CharacterFollowPanel.tsx",
+      "sha256": "52402020d4eedd925280a6fbf7ce0205c157320149f803ddd5a30cb6fbae1dda",
+      "lines": 28
+    },
+    {
+      "path": "scripts/check-building-views.mjs",
+      "sha256": "ba0e7439039ca662867f79cf6f559b81e8360aa8df2517225ef059ef87fa06d7",
+      "lines": 46
+    }
+  ]
+}

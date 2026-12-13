@@ -1,0 +1,28 @@
+Tech Island - Chapter 2 / documentation snapshot 2.0
+Date: 13 December 2026 (Asia/Jakarta)
+
+Application verification executed during documentation work:
+PASS yarn lint - exit 0
+PASS yarn typecheck - exit 0
+PASS yarn build - exit 0; Next.js 16.5.1 webpack, static / and /_not-found
+PASS yarn check:roads - 24 junctions, 32 streets covered across 20 seeded walks
+PASS node --experimental-strip-types scripts/check-building-views.mjs
+     Synthetic obstacle and 36 actual-map views; 18 views improved.
+     All tested chosen views had 0 blocked samples in this bounding-box heuristic.
+     This is not pixel-level visibility verification.
+
+Non-blocking warnings: parent package has no license field; restricted default
+Yarn cache uses a temporary fallback; Node reparses TypeScript files as ES modules.
+
+Documentation checks:
+PASS bilingual Markdown generated from the same paired guide sections
+PASS source appendix: 21 files, line-numbered, SHA-256 manifest included
+PASS PDF Indonesian: 44 pages, text extraction, expected implementation terms
+PASS PDF English: 44 pages, text extraction, expected implementation terms
+PASS all PDF text bounding boxes checked: 0 out-of-bounds spans
+PASS all pages rendered with PyMuPDF; both contact sheets inspected
+PASS representative full-page renders inspected for diagrams, body and source
+
+Application browser visual/interaction verification: NOT EXECUTED in this run.
+Manual acceptance checklist is in section 11 of both guides.
+Chapter 1 documentation and original GLB assets were not modified.
