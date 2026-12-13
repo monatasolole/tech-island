@@ -1,0 +1,27 @@
+Tech Island - Chapter 1 documentation verification
+Date: 2026-12-11 (Asia/Jakarta)
+
+Source checks executed while preparing this snapshot:
+PASS yarn lint - ESLint exit 0, no reported code errors.
+PASS yarn build - Next.js 16.5.1 webpack; compile and TypeScript successful;
+     static generation successful; exit 0, total 9.00 seconds.
+PASS yarn check:roads - 24 nodes and 32 undirected streets reachable;
+     20 seeded simulations of 2,000 transitions each cover all streets.
+PASS node scripts/inspect-assets.mjs --duck - walk changes transforms;
+     stopAllAction restores the original pose; walk restarts successfully.
+
+PDF checks:
+PASS Indonesian: 43 pages; English: 43 pages.
+PASS Text extraction includes Walking.004, chooseNextRoad and IslandCamera.
+PASS All pages rasterized for visual inspection; both contact sheets reviewed.
+PASS Focused review of architecture/road diagrams, prose, configuration table
+     and wrapped source appendix. No clipping or text outside page bounds found.
+
+Scope limits:
+- No browser interaction or WebGL screenshot QA performed in this documentation
+  turn. Automated checks do not verify visual alignment or device performance.
+- Graph checks do not test collisions against GLB building meshes.
+- Node MODULE_TYPELESS_PACKAGE_JSON warning in check:roads is non-fatal.
+- Yarn home-package license/cache warnings are environment-level, non-fatal.
+- PDF generation uses a temporary Python environment, not application dependencies.
+- Original GLB assets and application behavior were not changed for this task.

@@ -1,0 +1,25 @@
+"use client";
+
+import { SceneCanvas } from "@/components/three/SceneCanvas";
+import { islandConfig } from "@/config/island";
+import { IslandCamera } from "./IslandCamera";
+import { IslandMap } from "./IslandMap";
+import { PathCharacter } from "./PathCharacter";
+import type { CharacterLabelRefs } from "./CharacterPopovers";
+
+export default function IslandScene({ labelRefs }: { labelRefs: CharacterLabelRefs }) {
+  return <SceneCanvas>
+    <IslandCamera />
+    <IslandMap asset={islandConfig.map} path={islandConfig.path} />
+    {islandConfig.characters.map((character) => <PathCharacter
+      key={character.id}
+      id={character.id}
+      labelRefs={labelRefs}
+      asset={character.asset}
+      path={islandConfig.path}
+      roads={islandConfig.roads}
+      startNode={character.startNode}
+      speed={character.speed ?? islandConfig.walkingSpeed}
+    />)}
+  </SceneCanvas>;
+}

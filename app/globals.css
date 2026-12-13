@@ -1,0 +1,6 @@
+@import "tailwindcss" source(none);
+
+/* Scan source code only. GLB assets can contain huge embedded text buffers. */
+@source "./";
+@source "../components";
+
