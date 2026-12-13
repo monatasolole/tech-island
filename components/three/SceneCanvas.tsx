@@ -4,6 +4,7 @@ import { Component, Suspense, useCallback, useEffect, useState, type ReactNode }
 import { Canvas } from "@react-three/fiber";
 import { cameraConfig } from "@/config/island";
 import { LoadingMessage } from "@/components/ui/LoadingMessage";
+import { SceneLighting } from "./SceneLighting";
 
 class SceneErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -32,8 +33,7 @@ export function SceneCanvas({ children }: { children: ReactNode }) {
   return <SceneErrorBoundary><div className="relative h-full w-full">
     <Canvas orthographic dpr={[1, 1.75]} camera={{ position: cameraConfig.position, zoom: cameraConfig.zoom, near: 0.1, far: 200 }} fallback={<LoadingMessage>This experience requires WebGL.</LoadingMessage>}>
     <color attach="background" args={["#c6e6e9"]} />
-    <ambientLight intensity={1.4} />
-    <directionalLight position={[8, 14, 6]} intensity={2.5} />
+    <SceneLighting />
     <Suspense fallback={null}>
       {children}
       <SceneReady onReady={onReady} />

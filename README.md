@@ -4,13 +4,13 @@ Dokumentasi lengkap Chapter 1 (Bahasa Indonesia + English, Markdown + PDF): [doc
 
 Fondasi Next.js App Router + TypeScript untuk map 3D interaktif. Scene memakai map `jujutsu_shenanigans_map.glb` dan karakter `pinguin_boby.glb` dengan clip `Walking.004` (loop, 1,67 detik, time scale 1).
 
-Duckey memakai `duck_walk_free.glb` dengan clip `walk` (loop, 0,79 detik). Daftar karakter ada di `islandConfig.characters`; tiap karakter memiliki asset, titik awal, kecepatan, riwayat rute dan toggle pose sendiri. Boby mulai di persimpangan barat, Duckey di timur. Tombol pause/resume mengontrol keduanya. Klik salah satu hanya mengubah pose karakter itu, tanpa menghentikan perjalanan.
+Duckey memakai `duck_walk_free.glb` dengan clip `walk` (loop, 0,79 detik). Daftar karakter ada di `islandConfig.characters`; tiap karakter memiliki asset, titik awal, kecepatan, riwayat rute dan toggle pose sendiri. Boby mulai di persimpangan barat, Duckey di timur. Tombol pause/resume mengontrol keduanya. Klik pertama memfokuskan kamera; klik ulang pada karakter yang sedang difokuskan mengubah posenya tanpa menghentikan perjalanan.
 
 Popover nama dan motion (`Walking` / `Static`) mengikuti posisi masing-masing karakter di layar, termasuk ketika kamera dirotasi atau di-zoom. Pose tersimpan per ID di Zustand. Popover memakai DOM biasa di luar Canvas agar tidak membuat root Html tambahan; styling memakai Tailwind, sedangkan koordinat layar diproyeksikan dari posisi 3D setiap frame. Label tidak menangkap klik/drag. `asset.labelHeight` dapat mengatur tinggi anchor di atas karakter (default 0,8 world unit).
 
 Map diskalakan menjadi 24 world unit dan jalan ditempatkan di Y = 0. Boby menjelajahi jaringan jalan secara acak: lingkar luar, lingkar dalam, lingkar taman dan penghubungnya. Di setiap persimpangan ia memilih jalan dengan jumlah kunjungan paling sedikit, dengan pilihan acak jika seimbang. Ia menghindari putar balik jika ada cabang lain. Kontrol pause/resume menghentikan/melanjutkan gerakan dan animation clip tanpa mengubah posisi atau rute yang sedang ditempuh.
 
-Klik Boby untuk toggle `Walking.004` ↔ Static Pose. Static Pose adalah pose asli model saat action dihentikan, bukan nama clip tambahan. Pose terpisah dari gerakan: Boby tetap berpindah mengikuti jalan pada kedua mode. Pause/resume tetap berlaku terpisah; klik pose saat paused tidak melanjutkan perjalanan. Drag kamera tidak memicu toggle pose.
+Saat Boby sudah difokuskan, klik Boby untuk toggle `Walking.004` ↔ Static Pose. Static Pose adalah pose asli model saat action dihentikan, bukan nama clip tambahan. Pose terpisah dari gerakan: Boby tetap berpindah mengikuti jalan pada kedua mode. Pause/resume tetap berlaku terpisah; klik pose saat paused tidak melanjutkan perjalanan. Drag kamera tidak memicu toggle pose.
 
 ## Menjalankan
 
@@ -32,6 +32,83 @@ Seluruh styling UI menggunakan utility Tailwind di komponen, termasuk responsive
 Dependency mengikuti interactive-gallery: Next.js, React, Three.js, React Three Fiber, Drei, GSAP, Zustand, Tailwind CSS, TypeScript. GSAP tersedia untuk transisi berikutnya; gerakan karakter saat ini menggunakan useFrame dengan delta dalam detik.
 
 ## Komponen reusable
+
+### Building categories
+
+`config/buildings.ts` memetakan 9 bangunan dari referensi: Pallapa University,
+Monata University, Adella University (Campus); Kantor Imigrasi, Kantor Kependudukan
+(Public Service); Electronic Store, Audio Store, Furniture Store, Shoes Store (Store).
+`position` adalah anchor dunia di atas atap setelah transform map, sedangkan
+`roofMesh` menyimpan referensi mesh sumber pengukuran. Nama dan kategori dapat
+diubah di konfigurasi ini. Jika transform map berubah, sesuaikan anchor juga.
+
+`BuildingPopovers` adalah overlay DOM Tailwind; `BuildingLabelAnchors` memproyeksikan
+anchor melalui kamera setiap frame. Menu kategori mengatur popover yang dipasang:
+All = 9, Campus = 3, Public Service = 2, Store = 4 (yang berada di luar viewport
+tetap disembunyikan). Gedung dan label karakter tidak disembunyikan oleh filter.
+Label tidak melakukan occlusion terhadap gedung atau menghindari overlap.
+
+Klik popover bangunan untuk masuk mode fokus: kamera menyimpan position, target,
+dan zoom sebelum transisi GSAP, lalu mengomposisikan gedung di kiri dengan panel
+deskripsi di kanan. Pada viewport <=800px, panel pindah ke bawah dan gedung
+ditempatkan lebih tinggi. Back to island atau Escape mengembalikan view yang
+disimpan, bukan default cameraConfig. Orbit/pan/zoom dan auto-rotate dinonaktifkan
+selama fokus/transisi; karakter tetap mengikuti kontrol Pause walk. Popover nama,
+menu kategori dan kartu intro disembunyikan saat fokus. Filter kategori tetap
+tersimpan untuk saat kembali.
+
+`config/buildingDetails.ts` berisi teks deskripsi dummy. `BuildingFocusPanel`
+menampilkan panel dan gradient gelap pada sisi layar; `SceneLighting` meredupkan
+ambient/directional secara bertahap dan menambahkan spotlight hangat ke gedung.
+State `focusedBuildingId` disimpan di Zustand. Uji visual tetap diperlukan untuk
+menyetel framing, intensitas lampu dan overlap dengan gedung tetangga.
+
+Pemilihan sudut fokus kini memeriksa occlusion memakai bounding box mesh map
+yang sudah ditransformasi ke dunia (`lib/buildingVisibility.ts`). Jika arah awal
+terbuka, arah dipertahankan; jika terhalang, 16 arah horizontal dan dua elevasi
+diuji melalui 27 sampel pada volume gedung. Prioritasnya mengurangi sampel yang
+tertutup lalu meminimalkan perubahan sudut. Right/up vector untuk komposisi panel
+dihitung ulang dari arah baru. Index map di-cache dan tidak memuat karakter.
+Ini pendekatan bounding box konservatif, bukan pemeriksaan pixel atau collider
+mesh presisi; jika tidak ada sudut sepenuhnya bebas, sudut dengan halangan paling
+sedikit dipilih. Jalankan pemeriksaan geometri nyata dan sintetis dengan:
+
+```sh
+node --experimental-strip-types scripts/check-building-views.mjs
+```
+
+Klik karakter juga mengaktifkan front-follow camera perspective (FOV 55 derajat,
+near 0.02, far 120), terpisah dari kamera orthographic map/gedung. Kamera berada 1,6 world unit
+di depan arah hadap (yaw dikurangi facingOffset), setinggi 0,65 unit dan menatap
+titik setinggi 0,38 unit pada karakter. Perspective memakai zoom 1 dengan aspect
+mengikuti viewport; tidak lagi memakai zoom orthographic 600 untuk street view.
+Kamera bergerak mundur mengikuti perjalanan dan berputar mengikuti belokan, dengan
+exponential smoothing. Klik pertama hanya fokus tanpa mengubah motion; klik karakter
+yang sedang difokuskan melakukan toggle Static/Walking.
+Perjalanan tidak di-reset. Pause walk tetap mengontrol semua karakter.
+Saat fokus, popover di atas karakter menyediakan tombol **Switch to back/front
+view**. Zustand menyimpan `characterPov`; GSAP mengubah sudut follow kamera
+antara 0 dan PI selama 1,25 detik, sehingga kamera mengitari karakter sambil tetap
+mengikuti geraknya. Tombol ini tidak mengganti motion. Fokus baru dimulai dari POV
+depan, dan reduced motion melewati animasi pergantian POV.
+Transisi masuk memakai GSAP 1,25 detik dengan easing `power3.inOut`, sama seperti
+fokus gedung. Posisi dan titik pandang bergerak dari overview menuju posisi depan
+karakter yang terus diperbarui selama berjalan. Preferensi reduced motion melewati
+transisi; Back atau pergantian karakter membatalkan tween sebelumnya.
+
+`lib/characterTracking.ts` menyimpan referensi Group, bukan posisi di Zustand tiap
+frame. Urutan callback: kontrol -2/-1, gerakan karakter -0.75, follow -0.5,
+popover 0. Mode fokus gedung dan follow karakter saling eksklusif; Back/Escape
+mengembalikan snapshot kamera sebelum fokus dan melanjutkan auto-rotate.
+`lib/followCameraCollision.ts` memendekkan segmen dari karakter ke kamera sebelum
+bounding box penghalang, dengan jarak aman 0,12 unit. Posisi hasil smoothing dicek
+ulang agar belokan tidak menyapu kamera melewati dinding. Index geometri map
+di-cache. Box yang sudah memuat target diabaikan; ini perkiraan konservatif,
+bukan physics collider presisi atau jaminan tidak ada occlusion pada seluruh layar.
+Saat Back to island atau Escape ditekan, kamera perspective bergerak kembali selama
+1,25 detik (`power3.inOut`) menuju framing snapshot sebelum kamera orthographic
+dipasang kembali. Auto-rotate dilanjutkan setelah transisi selesai. Reduced motion
+melewati transisi. Uji visual tetap diperlukan, terutama dekat tembok dan pepohonan.
 
 - `components/three/SceneCanvas.tsx`: Canvas, lighting, Suspense, WebGL fallback, error boundary. Loading berupa overlay DOM di luar Canvas (tanpa Html portal) dan menghilang setelah scene selesai commit agar aman saat Strict Mode mount/unmount.
 - `components/three/Model.tsx`: GLB loader, skeleton-aware clone dan playback animation clip. Cache asset dikelola useGLTF; jangan dispose geometry/material cache saat instance dilepas.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useCursor } from "@react-three/drei";
 import { Group, Vector3 } from "three";
@@ -9,6 +9,7 @@ import { useIslandStore } from "@/stores/useIslandStore";
 import type { CharacterAsset, Vector3Tuple, RoadNetwork } from "@/types/island";
 import { buildRoadGraph, chooseNextRoad, roadKey } from "@/lib/roadNavigation";
 import type { CharacterLabelRefs } from "./CharacterPopovers";
+import { characterTracking } from "@/lib/characterTracking";
 
 // Piecewise linear path: constant world-space speed and no corner overshoot.
 export function PathCharacter({ id, labelRefs, asset, path, roads, startNode, speed }: { id: string; labelRefs?: CharacterLabelRefs; asset: CharacterAsset | null; path: Vector3Tuple[]; roads?: RoadNetwork; startNode?: string; speed: number }) {
@@ -18,6 +19,13 @@ export function PathCharacter({ id, labelRefs, asset, path, roads, startNode, sp
   // Pose playback is independent of movement along the road network.
   const staticPose = useIslandStore((state) => state.staticPoses[id] ?? false);
   const togglePose = useIslandStore((state) => state.togglePose);
+  const followCharacter = useIslandStore((state) => state.followCharacter);
+  useEffect(() => {
+    const object = root.current;
+    if (!object) return;
+    characterTracking.set(id, { object, facingOffset: asset?.facingOffset ?? 0 });
+    return () => { if (characterTracking.get(id)?.object === object) characterTracking.delete(id); };
+  }, [id, asset?.facingOffset]);
   const [hovered, setHovered] = useState(false);
   useCursor(hovered);
   const graph = useMemo(() => roads ? buildRoadGraph(roads) : null, [roads]);
@@ -78,7 +86,7 @@ export function PathCharacter({ id, labelRefs, asset, path, roads, startNode, sp
       }
       remaining -= segment.length;
     }
-  });
+  }, -0.75);
 
   // Runs after the movement callback, and projects the anchor into the DOM
   // overlay. Only screen coordinates are updated per frame, not React state.
@@ -100,7 +108,8 @@ export function PathCharacter({ id, labelRefs, asset, path, roads, startNode, sp
       event.stopPropagation();
       // Dragging the camera across Boby must not change his pose.
       if (event.delta > 4) return;
-      togglePose(id);
+      if (useIslandStore.getState().followedCharacterId === id) togglePose(id);
+      else followCharacter(id);
     }}
     onPointerOver={(event) => { event.stopPropagation(); setHovered(true); }}
     onPointerOut={() => setHovered(false)}
