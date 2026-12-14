@@ -28,6 +28,7 @@ export function IslandCamera() {
   const followedId = useIslandStore((state) => state.followedCharacterId);
   const characterPov = useIslandStore((state) => state.characterPov);
   const followAngle = useRef({ value: 0 });
+  const followComposition = useRef({ x: 0, y: 0 });
   const focusActive = Boolean(focusedId || followedId);
   const followPosition = useRef(new Vector3());
   const followTarget = useRef(new Vector3());
@@ -257,6 +258,20 @@ export function IslandCamera() {
     // Compensate for frame rate; negative speed orbits to the right.
     controls.current.autoRotateSpeed = -0.22 * Math.min(delta, 0.05) * 60;
   }, -2);
+
+  // Leave room for Doctor's DOM panel using an off-axis projection.
+  // It changes composition rather than rotating the camera away from Doctor.
+  useFrame(({ camera, size }, delta) => {
+    if (camera !== followCamera.current) return;
+    const desktop = size.width > 900;
+    const doctor = followedId === "doctor";
+    const composition = followComposition.current;
+    const blend = reducedMotion.current ? 1 : 1 - Math.exp(-6 * Math.min(delta, 0.05));
+    composition.x += ((doctor && desktop ? 184 : 0) - composition.x) * blend;
+    composition.y += ((doctor && !desktop ? size.height * 0.19 : 0) - composition.y) * blend;
+    if (Math.abs(composition.x) + Math.abs(composition.y) < 0.01) followCamera.current.clearViewOffset();
+    else followCamera.current.setViewOffset(size.width, size.height, composition.x, composition.y, size.width, size.height);
+  }, -0.55);
 
   // Road movement runs at -0.75, then tracking at -0.5, then DOM labels at 0.
   useFrame(({ camera, size }, delta) => {

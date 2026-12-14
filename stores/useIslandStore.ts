@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { BuildingCategoryFilter } from "@/types/building";
+import { defaultDoctorAppearance, type DoctorAppearance } from "../config/doctorAppearance";
 
 type IslandState = {
   isWalking: boolean;
@@ -7,6 +8,10 @@ type IslandState = {
   staticPoses: Record<string, boolean>;
   characterMotionIndices: Record<string, number>;
   cycleCharacterMotion: (id: string, count: number) => void;
+  setCharacterMotion: (id: string, index: number, count: number) => void;
+  doctorAppearance: DoctorAppearance;
+  updateDoctorAppearance: (changes: Partial<DoctorAppearance>) => void;
+  resetDoctorAppearance: () => void;
   focusedBuildingId: string | null;
   followedCharacterId: string | null;
   characterPov: "front" | "back";
@@ -25,6 +30,12 @@ export const useIslandStore = create<IslandState>((set) => ({
   cameraResetKey: 0,
   staticPoses: {},
   characterMotionIndices: {},
+  doctorAppearance: { ...defaultDoctorAppearance },
+  updateDoctorAppearance: (changes) => set((state) => ({ doctorAppearance: { ...state.doctorAppearance, ...changes } })),
+  resetDoctorAppearance: () => set({ doctorAppearance: { ...defaultDoctorAppearance } }),
+  setCharacterMotion: (id, index, count) => set((state) => Number.isInteger(index) && index >= 0 && index < count ? {
+    characterMotionIndices: { ...state.characterMotionIndices, [id]: index },
+  } : {}),
   cycleCharacterMotion: (id, count) => set((state) => count > 0 ? {
     characterMotionIndices: { ...state.characterMotionIndices, [id]: ((state.characterMotionIndices[id] ?? 0) + 1) % count },
   } : {}),

@@ -5,14 +5,19 @@ import { useEffect, useMemo } from "react";
 import { SkeletonUtils } from "three-stdlib";
 import { LoopRepeat } from "three";
 import type { ModelAsset } from "@/types/island";
+import { applyMeshAppearance, type MeshAppearanceOverrides } from "@/lib/meshAppearance";
 
-type Props = ModelAsset & { animationClip?: string; animationTimeScale?: number; paused?: boolean };
+export type ModelProps = ModelAsset & { animationClip?: string; animationTimeScale?: number; paused?: boolean; meshAppearance?: MeshAppearanceOverrides };
 
-export function Model({ url, position, rotation, scale = 1, animationClip, animationTimeScale = 1, paused = false }: Props) {
+export function Model({ url, position, rotation, scale = 1, animationClip, animationTimeScale = 1, paused = false, meshAppearance }: ModelProps) {
   const { scene, animations } = useGLTF(url);
   // Skeleton-aware cloning allows the same GLB to be reused independently.
   const instance = useMemo(() => SkeletonUtils.clone(scene), [scene]);
   const { actions, mixer } = useAnimations(animations, instance);
+
+  useEffect(() => {
+    if (meshAppearance) return applyMeshAppearance(instance, meshAppearance);
+  }, [instance, meshAppearance]);
 
   useEffect(() => {
     if (!animationClip) {

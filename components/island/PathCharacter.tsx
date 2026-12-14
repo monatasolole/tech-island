@@ -5,6 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import { useCursor } from "@react-three/drei";
 import { Group, Vector3 } from "three";
 import { Model } from "@/components/three/Model";
+import { DoctorModel } from "@/components/three/DoctorModel";
 import { useIslandStore } from "@/stores/useIslandStore";
 import type { CharacterAsset, Vector3Tuple, RoadNetwork } from "@/types/island";
 import { buildRoadGraph, chooseNextRoad, roadKey } from "@/lib/roadNavigation";
@@ -13,6 +14,7 @@ import { characterTracking } from "@/lib/characterTracking";
 
 // Piecewise linear path: constant world-space speed and no corner overshoot.
 export function PathCharacter({ id, labelRefs, asset, path, roads, startNode, speed }: { id: string; labelRefs?: CharacterLabelRefs; asset: CharacterAsset | null; path: Vector3Tuple[]; roads?: RoadNetwork; startNode?: string; speed: number }) {
+  const CharacterModel = id === "doctor" ? DoctorModel : Model;
   const root = useRef<Group>(null);
   const distance = useRef(0);
   const isWalking = useIslandStore((state) => state.isWalking);
@@ -125,7 +127,7 @@ export function PathCharacter({ id, labelRefs, asset, path, roads, startNode, sp
       <boxGeometry args={asset.hitArea.size} />
       <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
     </mesh>}
-    {asset ? <Model {...asset} animationClip={motion?.clip ?? (staticPose ? undefined : asset.walkClip)} animationTimeScale={asset.animationTimeScale} paused={!isWalking} /> : <group position={[0, 0.3, 0]}>
+    {asset ? <CharacterModel {...asset} animationClip={motion?.clip ?? (staticPose ? undefined : asset.walkClip)} animationTimeScale={asset.animationTimeScale} paused={!isWalking} /> : <group position={[0, 0.3, 0]}>
       <mesh><capsuleGeometry args={[0.13, 0.28, 4, 8]} /><meshStandardMaterial color="#ed8e5c" /></mesh>
       <mesh position={[0, 0.36, 0]}><sphereGeometry args={[0.13, 12, 8]} /><meshStandardMaterial color="#fff3db" /></mesh>
     </group>}

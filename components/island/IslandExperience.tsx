@@ -7,6 +7,7 @@ import { BuildingPopovers } from "./BuildingPopovers";
 import { BuildingCategoryMenu } from "./BuildingCategoryMenu";
 import { BuildingFocusPanel } from "./BuildingFocusPanel";
 import { CharacterFollowPanel } from "./CharacterFollowPanel";
+import { DoctorCustomizationPanel } from "./DoctorCustomizationPanel";
 import { useIslandStore } from "@/stores/useIslandStore";
 import { LoadingMessage } from "@/components/ui/LoadingMessage";
 
@@ -30,6 +31,7 @@ export function IslandExperience() {
     {!focusedBuildingId && <CharacterPopovers labelRefs={labelRefs} />}
     {focusedBuildingId && <BuildingFocusPanel />}
     {followedCharacterId && <CharacterFollowPanel />}
+    {followedCharacterId === "doctor" && <DoctorCustomizationPanel />}
     <header className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2 min-[601px]:inset-x-6 min-[601px]:top-6">
       <div className={`${panelClasses} p-3.5 text-[17px] leading-[normal] font-bold tracking-[-0.5px] min-[601px]:px-[22px] min-[601px]:py-4 min-[601px]:text-xl`}>tech<span className="text-[#328d7d]">island.</span></div>
       <nav className={`${panelClasses} pointer-events-auto flex gap-2 p-2`} aria-label="Island controls">

@@ -32,6 +32,34 @@ Boby/Duckey tetap memakai toggle Walking/Static. Pemeriksaan asset tersedia lewa
 `node scripts/inspect-assets.mjs --doctor`. Framing/orientasi visual Doctor perlu
 ditinjau di browser. Dokumentasi Chapter 2 tetap snapshot sebelum penambahan Doctor.
 
+Saat Doctor difokuskan, `DoctorCustomizationPanel` tampil di kanan (viewport >900px)
+atau sebagai panel bawah pada layar kecil. Dropdown animasi mengatur state yang sama
+dengan klik karakter: Walk, Idle, Run, Wave; kecepatan gerak mengikuti motion.
+Panel menyediakan Side part/Bald, warna rambut/jas/kemeja, serta toggle dasi,
+stetoskop dan ID badge. `Reset appearance` mengembalikan warna dan aksesori asli,
+tanpa mengganti motion. Pilihan bertahan setelah Back/fokus ulang sampai refresh;
+tidak ada penyimpanan ke backend/localStorage.
+
+`config/doctorAppearance.ts` memetakan nama node hasil GLTFLoader (spasi menjadi
+underscore) dan pilihan warna. Asset hanya memiliki satu mesh rambut; Bald
+menyembunyikannya, bukan memasang model rambut baru. Ekspresi wajah belum menjadi
+kontrol karena asset hanya mengekspor ekspresi neutral tanpa morph target.
+`DoctorModel` menerjemahkan state Zustand menjadi override mesh pada `Model`.
+`lib/meshAppearance.ts` meng-clone material hanya pada bagian yang diwarnai, melepas
+base-color atlas pada salinan tersebut dan mengatur warna baru. Pilihan Original
+menggunakan material/atlas asli. Cleanup memulihkan material dan visibility serta
+dispose material salinan; tekstur, geometri, rig dan cache GLB tidak diubah.
+Jas termasuk coat, lapels dan kedua sleeve agar warna tetap konsisten.
+
+Kamera follow memakai view offset yang dihaluskan untuk menyediakan ruang panel,
+tetap mengarah dan mengikuti Doctor pada POV depan/belakang. Popover atas hanya
+berisi tombol switch POV; status Doctor ditampilkan pada panel kustomisasi.
+Verifikasi bagian GLB, material, animasi dan cleanup:
+
+```sh
+node --experimental-strip-types scripts/check-doctor-appearance.mjs
+```
+
 Node.js 22 LTS direkomendasikan. Gunakan Yarn 1.22.22 dan commit `yarn.lock`.
 
 ```sh
