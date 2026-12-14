@@ -4,7 +4,7 @@ import { Box3, Vector3, Raycaster, AnimationMixer } from 'three';
 import assert from 'node:assert/strict';
 globalThis.ProgressEvent ??= class ProgressEvent extends Event { constructor(type, data) { super(type); Object.assign(this, data); } };
 
-const files = process.argv.includes('--duck') ? ['characters/duck_walk_free.glb'] : ['characters/pinguin_boby.glb', 'maps/jujutsu_shenanigans_map.glb'];
+const files = process.argv.includes('--doctor') ? ['characters/Doctor.glb'] : process.argv.includes('--duck') ? ['characters/duck_walk_free.glb'] : ['characters/pinguin_boby.glb', 'maps/jujutsu_shenanigans_map.glb'];
 for (const file of files) {
   const buffer = fs.readFileSync(new URL('../public/models/' + file, import.meta.url));
   const jsonSize = buffer.readUInt32LE(12);
@@ -18,6 +18,7 @@ for (const file of files) {
   gltf.scene.updateMatrixWorld(true);
   const bounds = new Box3().setFromObject(gltf.scene);
   console.log(file, 'bounds', bounds.min.toArray(), bounds.max.toArray(), 'size', bounds.getSize(new Vector3()).toArray());
+  console.log('animations', gltf.animations.map(clip => ({ name: clip.name, duration: clip.duration })));
   if (process.argv.includes('--duck')) {
     const snapshot = () => {
       const values = [];

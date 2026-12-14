@@ -14,6 +14,24 @@ Saat Boby sudah difokuskan, klik Boby untuk toggle `Walking.004` ↔ Static Pose
 
 ## Menjalankan
 
+### Doctor
+
+`public/models/characters/Doctor.glb` ditambahkan sebagai karakter ketiga, mulai
+di `inner-s`, scale 0.42 (tinggi model sekitar 0.75 world unit). Default motion
+`Walk`. Klik pertama hanya fokus, klik berikutnya saat fokus berurutan
+`Idle -> Run -> Wave -> Walk`, lalu berulang. Idle memakai animasi `Idle`
+(3.20 detik) dan berhenti di tempat; Run (0.73 detik) bergerak 2x lebih cepat
+(1.3 world unit/detik). Walk (1.07 detik) dan Wave (2.40 detik) bergerak
+0.65 world unit/detik. Clip memakai time scale 1 dan loop; Pause walk menghentikan
+gerak serta playback semua karakter. Motion tidak di-reset saat Back/fokus ulang.
+
+Urutan clip dan multiplier gerak ada di `asset.motions` pada `config/island.ts`;
+index aktif per karakter ada di `characterMotionIndices` Zustand. Idle tidak
+memakai Static Pose: hanya kecepatan perpindahannya yang nol, clip tetap berjalan.
+Boby/Duckey tetap memakai toggle Walking/Static. Pemeriksaan asset tersedia lewat
+`node scripts/inspect-assets.mjs --doctor`. Framing/orientasi visual Doctor perlu
+ditinjau di browser. Dokumentasi Chapter 2 tetap snapshot sebelum penambahan Doctor.
+
 Node.js 22 LTS direkomendasikan. Gunakan Yarn 1.22.22 dan commit `yarn.lock`.
 
 ```sh

@@ -5,6 +5,8 @@ type IslandState = {
   isWalking: boolean;
   cameraResetKey: number;
   staticPoses: Record<string, boolean>;
+  characterMotionIndices: Record<string, number>;
+  cycleCharacterMotion: (id: string, count: number) => void;
   focusedBuildingId: string | null;
   followedCharacterId: string | null;
   characterPov: "front" | "back";
@@ -22,6 +24,10 @@ export const useIslandStore = create<IslandState>((set) => ({
   isWalking: true,
   cameraResetKey: 0,
   staticPoses: {},
+  characterMotionIndices: {},
+  cycleCharacterMotion: (id, count) => set((state) => count > 0 ? {
+    characterMotionIndices: { ...state.characterMotionIndices, [id]: ((state.characterMotionIndices[id] ?? 0) + 1) % count },
+  } : {}),
   focusedBuildingId: null,
   followedCharacterId: null,
   characterPov: "front",

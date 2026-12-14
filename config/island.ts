@@ -11,6 +11,27 @@ export const islandConfig: IslandConfig = {
   },
   characters: [
     {
+      id: "doctor",
+      name: "Doctor",
+      startNode: "inner-s",
+      speed: 0.65,
+      asset: {
+        url: "/models/characters/Doctor.glb",
+        walkClip: "Walk",
+        motions: [
+          { clip: "Walk", label: "Walk", speedMultiplier: 1 },
+          { clip: "Idle", label: "Idle", speedMultiplier: 0 },
+          { clip: "Run", label: "Run", speedMultiplier: 2 },
+          { clip: "Wave", label: "Wave", speedMultiplier: 1 },
+        ],
+        animationTimeScale: 1,
+        scale: 0.42,
+        facingOffset: 0,
+        labelHeight: 0.85,
+        hitArea: { size: [0.55, 0.8, 0.4], position: [0, 0.4, 0] },
+      },
+    },
+    {
       id: "boby",
       name: "Boby",
       startNode: "west-junction",

@@ -9,6 +9,7 @@ export type CharacterLabelRefs = RefObject<Record<string, HTMLDivElement | null>
 // Ordinary DOM in the main React root. No Html/createRoot inside the Canvas.
 export function CharacterPopovers({ labelRefs }: { labelRefs: CharacterLabelRefs }) {
   const staticPoses = useIslandStore((state) => state.staticPoses);
+  const motionIndices = useIslandStore((state) => state.characterMotionIndices);
   const followedId = useIslandStore((state) => state.followedCharacterId);
   const pov = useIslandStore((state) => state.characterPov);
   const togglePov = useIslandStore((state) => state.toggleCharacterPov);
@@ -21,7 +22,7 @@ export function CharacterPopovers({ labelRefs }: { labelRefs: CharacterLabelRefs
       <div className="relative -translate-x-1/2 -translate-y-full rounded-xl border border-white bg-white/95 px-3 py-2 text-center shadow-lg">
         {!followedId && <>
           <p className="m-0 text-sm leading-tight font-bold text-[#173d39]">{character.name}</p>
-          <p className="m-0 mt-1 text-xs leading-tight text-[#328d7d]">{staticPoses[character.id] ? "Static" : "Walking"}</p>
+          <p className="m-0 mt-1 text-xs leading-tight text-[#328d7d]">{character.asset.motions?.[motionIndices[character.id] ?? 0]?.label ?? (staticPoses[character.id] ? "Static" : "Walking")}</p>
         </>}
         {followedId === character.id && <button
           type="button"

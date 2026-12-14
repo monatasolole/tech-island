@@ -18,6 +18,10 @@ export function PathCharacter({ id, labelRefs, asset, path, roads, startNode, sp
   const isWalking = useIslandStore((state) => state.isWalking);
   // Pose playback is independent of movement along the road network.
   const staticPose = useIslandStore((state) => state.staticPoses[id] ?? false);
+  const motionIndex = useIslandStore((state) => state.characterMotionIndices[id] ?? 0);
+  const cycleMotion = useIslandStore((state) => state.cycleCharacterMotion);
+  const motion = asset?.motions?.[motionIndex];
+  const movementSpeed = speed * (motion?.speedMultiplier ?? 1);
   const togglePose = useIslandStore((state) => state.togglePose);
   const followCharacter = useIslandStore((state) => state.followCharacter);
   useEffect(() => {
@@ -49,7 +53,7 @@ export function PathCharacter({ id, labelRefs, asset, path, roads, startNode, sp
         journey.current = { network: roads, current: startNode ?? roads.start, previous: null, next: null, travelled: 0, visits: new Map() };
       }
       const walker = journey.current;
-      let budget = isWalking ? Math.max(0, speed) * Math.min(delta, 0.05) : 0;
+      let budget = isWalking ? Math.max(0, movementSpeed) * Math.min(delta, 0.05) : 0;
       // Carry remaining movement across junctions without teleporting.
       for (let step = 0; step < 32; step++) {
         walker.next ??= chooseNextRoad(graph, walker.current, walker.previous, walker.visits);
@@ -63,7 +67,7 @@ export function PathCharacter({ id, labelRefs, asset, path, roads, startNode, sp
         root.current.position.lerpVectors(fromPoint, toPoint, walker.travelled / length);
         const heading = Math.atan2(toPoint.x - fromPoint.x, toPoint.z - fromPoint.z) + (asset?.facingOffset ?? 0);
         const difference = Math.atan2(Math.sin(heading - root.current.rotation.y), Math.cos(heading - root.current.rotation.y));
-        if (isWalking) root.current.rotation.y += difference * (1 - Math.exp(-10 * delta));
+        if (isWalking && movementSpeed > 0) root.current.rotation.y += difference * (1 - Math.exp(-10 * delta));
         if (walker.travelled < length) break;
         const key = roadKey(walker.current, walker.next);
         walker.visits.set(key, (walker.visits.get(key) ?? 0) + 1);
@@ -76,7 +80,7 @@ export function PathCharacter({ id, labelRefs, asset, path, roads, startNode, sp
       return;
     }
     if (route.length === 0) return;
-    if (isWalking) distance.current = (distance.current + Math.max(0, speed) * Math.min(delta, 0.05)) % route.length;
+    if (isWalking) distance.current = (distance.current + Math.max(0, movementSpeed) * Math.min(delta, 0.05)) % route.length;
     let remaining = distance.current % route.length;
     for (const segment of route.segments) {
       if (remaining <= segment.length) {
@@ -108,7 +112,10 @@ export function PathCharacter({ id, labelRefs, asset, path, roads, startNode, sp
       event.stopPropagation();
       // Dragging the camera across Boby must not change his pose.
       if (event.delta > 4) return;
-      if (useIslandStore.getState().followedCharacterId === id) togglePose(id);
+      if (useIslandStore.getState().followedCharacterId === id) {
+        if (asset?.motions?.length) cycleMotion(id, asset.motions.length);
+        else togglePose(id);
+      }
       else followCharacter(id);
     }}
     onPointerOver={(event) => { event.stopPropagation(); setHovered(true); }}
@@ -118,7 +125,7 @@ export function PathCharacter({ id, labelRefs, asset, path, roads, startNode, sp
       <boxGeometry args={asset.hitArea.size} />
       <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
     </mesh>}
-    {asset ? <Model {...asset} animationClip={staticPose ? undefined : asset.walkClip} animationTimeScale={asset.animationTimeScale} paused={!isWalking} /> : <group position={[0, 0.3, 0]}>
+    {asset ? <Model {...asset} animationClip={motion?.clip ?? (staticPose ? undefined : asset.walkClip)} animationTimeScale={asset.animationTimeScale} paused={!isWalking} /> : <group position={[0, 0.3, 0]}>
       <mesh><capsuleGeometry args={[0.13, 0.28, 4, 8]} /><meshStandardMaterial color="#ed8e5c" /></mesh>
       <mesh position={[0, 0.36, 0]}><sphereGeometry args={[0.13, 12, 8]} /><meshStandardMaterial color="#fff3db" /></mesh>
     </group>}

@@ -9,6 +9,8 @@ export type ModelAsset = {
 
 export type CharacterAsset = ModelAsset & {
   walkClip?: string;
+  // First item is the default; focused clicks cycle through this sequence.
+  motions?: { clip: string; label: string; speedMultiplier: number }[];
   animationTimeScale?: number;
   facingOffset?: number;
   hitArea?: { size: Vector3Tuple; position: Vector3Tuple };
