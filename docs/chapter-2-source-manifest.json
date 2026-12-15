@@ -1,8 +1,53 @@
 {
   "chapter": 2,
-  "version": "2.0",
-  "date": "2026-12-13",
+  "version": "2.1",
+  "date": "2026-12-15",
   "files": [
+    {
+      "path": "types/island.ts",
+      "sha256": "5fcfaf56b769a486cd98c654ce2bcf26217fbb524581854d3f43e06ab473e0b0",
+      "lines": 40
+    },
+    {
+      "path": "config/island.ts",
+      "sha256": "6de65721755507dfe3cf45d40d84bf90246b07eb666979554a52f9dada4f5190",
+      "lines": 87
+    },
+    {
+      "path": "config/doctorAppearance.ts",
+      "sha256": "a6cf9d6edb4caed4f3736065398124ab8b90aa4d8113ff5698894a3b40963056",
+      "lines": 60
+    },
+    {
+      "path": "components/island/DoctorCustomizationPanel.tsx",
+      "sha256": "4584f2897051f83a01c0efda3a1c885b0a7cf0865168392b796e97ea6cd39387",
+      "lines": 62
+    },
+    {
+      "path": "components/three/DoctorModel.tsx",
+      "sha256": "151f6e442598246b25cf318252c5882e53788d75178ec12d2f249f8d1f91b66c",
+      "lines": 12
+    },
+    {
+      "path": "components/three/Model.tsx",
+      "sha256": "cc2b6170204a85f56dbeeef74b590e4c677762a396418cce7e4110d184ab93a4",
+      "lines": 45
+    },
+    {
+      "path": "lib/meshAppearance.ts",
+      "sha256": "104db8222054948d605087e5b9433579d49069ea5953ce3fe1ff5f89be6ce462",
+      "lines": 37
+    },
+    {
+      "path": "scripts/inspect-assets.mjs",
+      "sha256": "f47602bc1e631563bce05caf30ce96be48738408b20262053bd2e425466653cb",
+      "lines": 90
+    },
+    {
+      "path": "scripts/check-doctor-appearance.mjs",
+      "sha256": "7233e203acf3621c81e228d0e45dd1e757dc336ebf8652af67bfe8ae8016b21f",
+      "lines": 64
+    },
     {
       "path": "types/building.ts",
       "sha256": "ce224a7827d96d9380d1940c96bb69df933af664a86b2d7cac8a15fd1b843db0",
@@ -15,7 +60,7 @@
     },
     {
       "path": "config/buildings.ts",
-      "sha256": "7eda4e50b1e617a876c4526ea41819e885ebddd50d4a8ab72a0587a933c2e1e3",
+      "sha256": "ce1556f2408870c05cfbea629b66c3ac6d4b50888afd910bfa021ca8f496a7b1",
       "lines": 15
     },
     {
@@ -25,13 +70,13 @@
     },
     {
       "path": "stores/useIslandStore.ts",
-      "sha256": "6cf1276a71bf11dabf88baae80633ac35e200d874f211d5e123cbac1e4bf47d0",
-      "lines": 36
+      "sha256": "c21384579d191c2d7b77bb4676b8d22ea202eaa989c78cbd1ebc037f0dbf9c55",
+      "lines": 53
     },
     {
       "path": "components/island/IslandExperience.tsx",
-      "sha256": "fce0eb0b2fac1e2f9db40c24dde8193faf31eee551296a844ddf68a32b46c8e7",
-      "lines": 47
+      "sha256": "7685820ebd174dccc760302b1e1b1fa6f9cb847d65a1252eba289a531c75d183",
+      "lines": 49
     },
     {
       "path": "components/island/IslandScene.tsx",
@@ -85,28 +130,67 @@
     },
     {
       "path": "components/island/IslandCamera.tsx",
-      "sha256": "ccdc08de23c926712f22e9f4a021614ec016c40685d7a9f336f41bc9a830a2c2",
-      "lines": 300
+      "sha256": "c596294fc7feedee0f3cc79637aefc1bf3258098e25efd79aa3c2b8ef4226032",
+      "lines": 315
     },
     {
       "path": "components/island/PathCharacter.tsx",
-      "sha256": "f34c6556c964ce5017542f9f047a6559c29b81fed19fbb4a2a61cfa0fd1e4a51",
-      "lines": 126
+      "sha256": "ed521a8ac23e74980e6c034c3deffccf14e42e629e22eaca3270df7c60263d4b",
+      "lines": 135
     },
     {
       "path": "components/island/CharacterPopovers.tsx",
-      "sha256": "c932dd58dda17ef5b7c5554c89f92ee042302dd8cbefe4f69c0822180f637e6a",
-      "lines": 36
+      "sha256": "2c997051e5dc9a34ac18763b415bca4961399f27777e932d9caafa9efefe4b10",
+      "lines": 37
     },
     {
       "path": "components/island/CharacterFollowPanel.tsx",
-      "sha256": "52402020d4eedd925280a6fbf7ce0205c157320149f803ddd5a30cb6fbae1dda",
-      "lines": 28
+      "sha256": "7f7dd5b990d23b5095c31fbbcd951a99096c900a3600213490700b8c5d228fa1",
+      "lines": 29
     },
     {
       "path": "scripts/check-building-views.mjs",
       "sha256": "ba0e7439039ca662867f79cf6f559b81e8360aa8df2517225ef059ef87fa06d7",
       "lines": 46
+    }
+  ],
+  "assets": [
+    {
+      "path": "public/models/characters/Doctor.glb",
+      "sha256": "24a569cf8279d0833d123548b70beb0dbac9b15f8cd7810639d6c7b7635fc738",
+      "meshes": 16,
+      "materials": 1,
+      "morphTargets": 0,
+      "animations": [
+        "Idle",
+        "Run",
+        "Walk",
+        "Wave"
+      ]
+    },
+    {
+      "path": "public/models/characters/pinguin_boby.glb",
+      "sha256": "be2db44824bd303d3ba977a7a61b4531319884e0eb496379566456ebeb2ed51b",
+      "meshes": 6,
+      "materials": 6,
+      "morphTargets": 0,
+      "animations": [
+        "Walking.004",
+        "Walking.005",
+        "Walking.003",
+        "Walking",
+        "head"
+      ]
+    },
+    {
+      "path": "public/models/characters/duck_walk_free.glb",
+      "sha256": "c53662ff55b1ac9f0d8747955016bf8511ec8dedec3dafc323a62ffeee1c8c79",
+      "meshes": 1,
+      "materials": 1,
+      "morphTargets": 0,
+      "animations": [
+        "walk"
+      ]
     }
   ]
 }

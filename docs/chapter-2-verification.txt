@@ -1,5 +1,5 @@
-Tech Island - Chapter 2 / documentation snapshot 2.0
-Date: 13 December 2026 (Asia/Jakarta)
+Tech Island - Chapter 2 / documentation revision 2.1
+Date: 15 December 2026 (Asia/Jakarta)
 
 Application verification executed during documentation work:
 PASS yarn lint - exit 0
@@ -10,19 +10,28 @@ PASS node --experimental-strip-types scripts/check-building-views.mjs
      Synthetic obstacle and 36 actual-map views; 18 views improved.
      All tested chosen views had 0 blocked samples in this bounding-box heuristic.
      This is not pixel-level visibility verification.
+PASS node --experimental-strip-types scripts/check-doctor-appearance.mjs
+     Actual GLB mesh names and skinned parts, consistent coat/sleeve colors,
+     atlas and second-instance isolation, accessory toggles, four animations,
+     disposal cleanup and Original restoration.
 
 Non-blocking warnings: parent package has no license field; restricted default
 Yarn cache uses a temporary fallback; Node reparses TypeScript files as ES modules.
 
 Documentation checks:
 PASS bilingual Markdown generated from the same paired guide sections
-PASS source appendix: 21 files, line-numbered, SHA-256 manifest included
-PASS PDF Indonesian: 44 pages, text extraction, expected implementation terms
-PASS PDF English: 44 pages, text extraction, expected implementation terms
+PASS source appendix: 30 files, line-numbered, SHA-256 manifest included
+PASS manifest: all 30 current source files and 3 character GLB hashes match
+PASS asset summary: Doctor 16 meshes/1 material, Boby 6/6, Duckey 1/1;
+     no morph targets in these three GLBs
+PASS PDF Indonesian: 63 pages, text extraction, expected implementation terms
+PASS PDF English: 63 pages, text extraction, expected implementation terms
 PASS all PDF text bounding boxes checked: 0 out-of-bounds spans
 PASS all pages rendered with PyMuPDF; both contact sheets inspected
-PASS representative full-page renders inspected for diagrams, body and source
+PASS representative full-page renders inspected for Doctor motion/panel table,
+     appearance data-flow diagram, mesh mapping and expression limitations
 
 Application browser visual/interaction verification: NOT EXECUTED in this run.
-Manual acceptance checklist is in section 11 of both guides.
+Manual acceptance checklist is in sections 11 and 12 of both guides.
 Chapter 1 documentation and original GLB assets were not modified.
+No application TypeScript/TSX code was edited in this documentation revision.

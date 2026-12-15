@@ -69,6 +69,12 @@ def diagrams():
         'back':(880,780,1530,910,'FOLLOW / BACK','same movement / opposite camera side'),
         'return':(80,780,730,910,'BACK / ESCAPE','1.25 s transition to saved overview'),
     }, [('overview','building','building label'),('overview','front','character click'),('building','return','Back / Escape'),('front','back','Switch to back/front view'),('front','return','Back / Escape')])
+    draw('chapter2-doctor-appearance.png','TECH ISLAND / CHAPTER 2 / DOCTOR APPEARANCE', {
+        'ui':(350,120,1250,240,'DoctorCustomizationPanel + Zustand','appearance fields / motion index / reset defaults'),
+        'adapter':(350,350,1250,470,'DoctorModel + doctorMeshAppearance','memoized color / visibility overrides by loaded node name'),
+        'model':(350,580,1250,700,'Model + applyMeshAppearance','clone changed materials / retain original atlas / reversible cleanup'),
+        'instance':(350,810,1250,930,'Doctor GLB instance','hair / coat + sleeves / shirt / tie / stethoscope / badge'),
+    }, [('ui','adapter','state update'),('adapter','model','meshAppearance'),('model','instance','isolated appearance; rig animation continues')])
 
 styles={
     'body': ParagraphStyle('body',fontName='Body',fontSize=10,leading=14.8,spaceAfter=10,textColor=colors.HexColor('#233f3b'),splitLongWords=True),
@@ -87,8 +93,8 @@ def footer(canvas, doc):
     canvas.saveState()
     canvas.setStrokeColor(colors.HexColor('#d7e7e2'));canvas.line(46,807,549,807)
     canvas.setFont('Body',8);canvas.setFillColor(colors.HexColor('#536d68'))
-    canvas.drawString(46,818,'TECH ISLAND / CHAPTER 2 / v2.0')
-    canvas.drawString(46,27,'13 December 2026 - source snapshot')
+    canvas.drawString(46,818,'TECH ISLAND / CHAPTER 2 / v2.1')
+    canvas.drawString(46,27,'15 December 2026 - source snapshot')
     canvas.drawRightString(549,27,str(doc.page))
     canvas.restoreState()
 
@@ -129,7 +135,7 @@ def render(language):
         if line.startswith('## '):
             title=line[3:]
             if not title.startswith('Chapter 2'):story.append(PageBreak())
-            if title.startswith('12.'):appendix=True
+            if title.startswith('14.'):appendix=True
             story.append(Paragraph(inline(title),styles['h2']));i+=1;continue
         if line.startswith('### '):
             if appendix:story.append(PageBreak())
@@ -161,7 +167,7 @@ def render(language):
         sheet.paste(thumb,(x,y));d.text((x+4,y+h+2),f'{language} / {index+1}',fill='black')
     sheet.save(QA/f'{language}-contact.png')
     text='\n'.join(page.extract_text() or '' for page in reader.pages)
-    assert all(value in text for value in ['characterPov', 'chooseBuildingView', 'IslandCamera', 'Switch to'])
+    assert all(value in text for value in ['characterPov', 'chooseBuildingView', 'IslandCamera', 'Switch to', 'DoctorCustomizationPanel', 'doctorMeshAppearance', 'applyMeshAppearance', 'Population Registry Office'])
     assert not violations, violations
     print(json.dumps({'file':str(target),'pages':len(reader.pages),'characters':len(text),'out_of_bounds':len(violations)}))
 

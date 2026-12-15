@@ -2,18 +2,26 @@
 
 ## Chapter 2 - Building exploration and character cameras
 
-Snapshot 2.0, 13 Desember / December 2026. Panduan step by step, library,
+Snapshot 2.1, 15 Desember / December 2026, tetap dalam Chapter 2. Panduan step by step, library,
 penjelasan tiap modul, diagram arsitektur/alur, konfigurasi, troubleshooting,
-checklist manual dan source lengkap 21 file bernomor baris dengan SHA-256.
+checklist manual dan source lengkap 30 file bernomor baris dengan SHA-256.
+Manifest juga mencatat hash dan struktur ketiga GLB karakter.
 
 | Bahasa | Markdown | PDF |
 | --- | --- | --- |
-| Bahasa Indonesia | [Chapter 2 lengkap](tech-island-chapter-2.id.md) | [PDF 44 halaman](../output/pdf/tech-island-chapter-2.id.pdf) |
-| English | [Complete Chapter 2](tech-island-chapter-2.en.md) | [44-page PDF](../output/pdf/tech-island-chapter-2.en.pdf) |
+| Bahasa Indonesia | [Chapter 2 lengkap](tech-island-chapter-2.id.md) | [PDF 63 halaman](../output/pdf/tech-island-chapter-2.id.pdf) |
+| English | [Complete Chapter 2](tech-island-chapter-2.en.md) | [63-page PDF](../output/pdf/tech-island-chapter-2.en.pdf) |
 
 Topik: kategori/filter bangunan, pemetaan anchor dan roof mesh, fokus gedung,
 visibilitas bounding box, lighting, follow karakter, transisi masuk/keluar,
 switch POV depan/belakang dan pemisahan motion dari aksi fokus.
+Revisi 2.1 menambahkan Doctor (Walk/Idle/Run/Wave), speed multiplier, panel custom
+appearance, mapping mesh/material, isolasi cache GLB, reset appearance, framing
+panel responsive, label kantor English dan temuan ekspresi wajah.
+
+Bagian 12 menjelaskan Doctor/custom appearance; bagian 13 mencatat perubahan
+2.0 -> 2.1; bagian 14 berisi source snapshot terbaru. Diagram tambahan:
+[Doctor appearance flow](assets/chapter2-doctor-appearance.png).
 
 Hasil pemeriksaan: [verification](chapter-2-verification.txt).
 Identitas source: [manifest SHA-256](chapter-2-source-manifest.json).

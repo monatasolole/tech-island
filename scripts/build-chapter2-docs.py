@@ -5,6 +5,7 @@ from pathlib import Path
 import hashlib
 import json
 import re
+import struct
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / 'docs'
@@ -21,7 +22,7 @@ sections = [
 - Follow karakter memakai perspective camera, transisi masuk/keluar dan tombol switch POV depan/belakang.
 - Saat fokus, popover karakter hanya menampilkan tombol switch. Nama/motion tetap ada pada label overview dan panel status bawah saat follow.
 
-Dokumen ini snapshot Chapter 2, 13 Desember 2026, bukan pembaruan dokumentasi gallery/Monster Rift. Chapter 1 tetap disimpan sebagai sejarah. Tidak ada API/backend, akun pengguna, database, atau persistensi state pada fitur Chapter 2.''', '''Chapter 1 established the scene, random road network, Boby, Duckey, pause/resume, poses and auto-rotation. Chapter 2 adds building exploration and interactive cameras while retaining the map and characters.
+Revisi 2.1 menambahkan Doctor, urutan motion dan panel custom appearance; rincian ada pada bagian 12. Label kantor menjadi Immigration Office dan Population Registry Office. Dokumen ini tetap Chapter 2, diperbarui 15 Desember 2026, bukan pembaruan gallery/Monster Rift. Chapter 1 tetap disimpan sebagai sejarah. Tidak ada API/backend, akun pengguna, database, atau persistensi state pada fitur Chapter 2.''', '''Chapter 1 established the scene, random road network, Boby, Duckey, pause/resume, poses and auto-rotation. Chapter 2 adds building exploration and interactive cameras while retaining the map and original characters.
 
 - All, Campus, Public Service and Store menu with SVG icons and a bouncing selection indicator.
 - Nine building popovers configured by name, category, world anchor and roofMesh.
@@ -30,7 +31,7 @@ Dokumen ini snapshot Chapter 2, 13 Desember 2026, bukan pembaruan dokumentasi ga
 - Character follow uses a perspective camera, entry/exit transitions and a front/back POV switch.
 - In focus, the character popover contains only the switch button. Overview labels retain names/motion; the bottom follow panel retains status.
 
-This is the Chapter 2 source snapshot dated 13 December 2026, not a gallery/Monster Rift update. Chapter 1 remains historical documentation. Chapter 2 adds no backend/API, accounts, database or state persistence.'''),
+Revision 2.1 adds Doctor, motion cycling and a custom appearance panel; see section 12. Office labels now read Immigration Office and Population Registry Office. This remains Chapter 2, updated 15 December 2026, not a gallery/Monster Rift update. Chapter 1 remains historical documentation. Chapter 2 adds no backend/API, accounts, database or state persistence.'''),
 ('2. Menjalankan dan library', '2. Setup and libraries', '''Jalankan dari folder tech-island. Gunakan Node 22 dan Yarn 1.22.22; yarn.lock adalah lockfile aplikasi.
 
 ```sh
@@ -133,7 +134,7 @@ Zoom menggunakan perkiraan tinggi anchor: height=max(0.6, anchorY-0.25). Batasny
 
 SceneLighting meredupkan ambient 1.4 -> 0.6 dan directional 2.5 -> 1.2. Spotlight hangat #fff5e6 naik 0 -> 65 ke gedung. Interpolasi intensitas memakai 1-exp(-4*delta). BuildingFocusPanel juga menambahkan gradient gelap pada kedua sisi layar; efek fokus bukan seluruhnya berasal dari lampu 3D. Lampu fokus ini hanya merespons focusedBuildingId, bukan mode karakter.
 
-buildingDetails.ts menyimpan deskripsi dummy per ID. Teks UI berbahasa Inggris; nama kantor tetap sesuai konfigurasi pengguna.''', '''The building click sequence is:
+buildingDetails.ts menyimpan deskripsi dummy per ID. Teks UI berbahasa Inggris; label kantor saat ini Immigration Office dan Population Registry Office. ID internal kantor-imigrasi/kantor-kependudukan tetap stabil agar pemetaan deskripsi tidak putus.''', '''The building click sequence is:
 
 1. BuildingPopovers calls focusBuilding(id).
 2. IslandExperience hides labels, category menu and intro, then mounts BuildingFocusPanel.
@@ -146,7 +147,7 @@ Zoom estimates height from the anchor: height=max(0.6, anchorY-0.25). Limits are
 
 SceneLighting fades ambient 1.4 -> 0.6 and directional 2.5 -> 1.2. A warm #fff5e6 spotlight increases 0 -> 65 toward the building. Intensity interpolation uses 1-exp(-4*delta). BuildingFocusPanel adds dark screen-edge gradients too; focus is not produced solely by 3D lights. This lighting responds only to focusedBuildingId, not character follow.
 
-buildingDetails.ts stores sample descriptions by ID. UI text is English; office names retain the user's configured names.'''),
+buildingDetails.ts stores sample descriptions by ID. UI labels now use Immigration Office and Population Registry Office. Internal IDs kantor-imigrasi/kantor-kependudukan remain stable so description mappings keep working.'''),
 ('6. Memilih sudut tanpa halangan', '6. Choosing a clearer view', '''getVisibilityIndex(root) menelusuri hanya root map, memperbarui world matrix, menghitung bounding box geometri dan menerapkannya ke matrixWorld. WeakMap menyimpan index berdasarkan root dan matrix root. Mesh transparan hampir tak terlihat dilewati; hanya box dengan maxY>0.12 menjadi blocker. Karakter tidak masuk index.
 
 chooseBuildingView membuat 27 titik uji (3x3x3) pada volume perkiraan gedung. Box di footprint sendiri dikecualikan. Ray dari posisi kandidat ke tiap titik menghitung fraksi sampel tertutup. Jika arah awal bebas, arah dipertahankan. Jika terhalang, 16 sudut horizontal pada dua elevasi diuji. Cost = blocked*100 + turn*0.1 + elevationChange*0.2.
@@ -160,12 +161,13 @@ chooseBuildingView generates 27 samples (3x3x3) over an estimated building volum
 The lowest-cost angle wins. Composition right/up vectors are recalculated afterward to keep the building left of the panel. scripts/check-building-views.mjs tests a synthetic obstacle and 9 buildings x 4 starting directions using real map geometry without textures.
 
 Limits: boxes are conservative rather than exact meshes. Cache invalidation does not track child-only geometry/transform edits when the root matrix stays unchanged. Visibility is not guaranteed for every building pixel; transition paths are not collision-safe throughout. Dynamic maps need explicit cache invalidation or a new index.'''),
-('7. Klik karakter dan urutan frame', '7. Character clicks and frame ordering', '''PathCharacter menghentikan propagation klik dan mengabaikan drag dengan event.delta>4. Jika ID yang diklik sama dengan followedCharacterId, togglePose(id) dijalankan. Jika berbeda, followCharacter(id) dijalankan tanpa mengubah pose.
+('7. Klik karakter dan urutan frame', '7. Character clicks and frame ordering', '''PathCharacter menghentikan propagation klik dan mengabaikan drag dengan event.delta>4. Jika ID berbeda dari followedCharacterId, followCharacter(id) dijalankan tanpa mengubah motion. Klik ulang Boby/Duckey yang sedang difokuskan menjalankan togglePose(id). Doctor memiliki asset.motions sehingga klik ulang menjalankan cycleCharacterMotion, bukan toggle Static Pose.
 
 ```ts
-if (useIslandStore.getState().followedCharacterId === id)
-  togglePose(id);
-else followCharacter(id);
+if (useIslandStore.getState().followedCharacterId === id) {
+  if (asset?.motions?.length) cycleMotion(id, asset.motions.length);
+  else togglePose(id);
+} else followCharacter(id);
 ```
 
 Static berarti action animasi dihentikan dan pose asli model dipulihkan, bukan menghentikan perpindahan pada road graph. Pause walk tetap kontrol terpisah. Boby memakai Walking.004, Duckey walk. facingOffset mengoreksi orientasi asset sebelum menghitung arah kamera.
@@ -177,15 +179,17 @@ characterTracking adalah Map di luar Zustand: key ID -> Group + facingOffset. Pa
 | -2 | Flag OrbitControls dan auto-rotate |
 | -1 | Update internal OrbitControls dari Drei |
 | -0.75 | PathCharacter bergerak pada road graph |
+| -0.55 | View offset untuk ruang panel Doctor |
 | -0.5 | Kamera mengikuti posisi terbaru |
 | 0 | Proyeksi label dan update frame lain |
 
-Posisi karakter di-update sebelum kamera; label diproyeksikan sesudah kamera. Ini mengurangi lag satu frame. Movement tetap delta-based; time scale animasi asset tidak diganti oleh fokus.''', '''PathCharacter stops click propagation and ignores drags with event.delta>4. If the clicked ID already equals followedCharacterId, it calls togglePose(id). Otherwise it calls followCharacter(id) without changing the pose.
+Posisi karakter di-update sebelum kamera; label diproyeksikan sesudah kamera. Ini mengurangi lag satu frame. Movement tetap delta-based; time scale animasi asset tidak diganti oleh fokus.''', '''PathCharacter stops click propagation and ignores drags with event.delta>4. Clicking an ID other than followedCharacterId calls followCharacter(id) without changing motion. Repeated focused clicks toggle Boby/Duckey's static pose. Doctor defines asset.motions, so repeated clicks call cycleCharacterMotion instead of toggling Static Pose.
 
 ```ts
-if (useIslandStore.getState().followedCharacterId === id)
-  togglePose(id);
-else followCharacter(id);
+if (useIslandStore.getState().followedCharacterId === id) {
+  if (asset?.motions?.length) cycleMotion(id, asset.motions.length);
+  else togglePose(id);
+} else followCharacter(id);
 ```
 
 Static stops the animation action and restores the original model pose; it does not stop road-graph movement. Pause walk is independent. Boby uses Walking.004 and Duckey uses walk. facingOffset corrects asset orientation before calculating camera direction.
@@ -197,6 +201,7 @@ characterTracking is a Map outside Zustand: ID -> Group + facingOffset. PathChar
 | -2 | OrbitControls flags and auto-rotation |
 | -1 | Drei OrbitControls internal update |
 | -0.75 | PathCharacter road-graph movement |
+| -0.55 | View offset leaves space for Doctor's panel |
 | -0.5 | Camera follows the updated position |
 | 0 | Label projection and other frame updates |
 
@@ -295,10 +300,177 @@ Manual checklist after starting the app:
 - Check Pause/Resume, turns, walls, resize, reduced motion and the browser console.
 
 Current limits: labels can overlap/be occluded; anchors/zoom are manual or heuristic; bounding boxes are not physics; perspective/orthographic depth rendering differs; the large map with thousands of meshes still needs optimization. State does not survive refresh. Descriptions are sample content, not real building data.'''),
-('12. Lampiran source snapshot', '12. Source snapshot appendix', '''Source berikut adalah salinan aktual saat dokumentasi dibuat. Setiap blok memiliki nomor baris dan hash SHA-256 untuk menelusuri perubahan. Ini bukan kode tambahan yang perlu disalin kembali ke aplikasi. Pembahasan pada bagian sebelumnya menjelaskan alur, alasan, rumus dan batasannya.''', '''The following is the actual source at documentation generation time. Each block has line numbers and a SHA-256 hash for traceability. It is not additional code to paste into the app. Earlier sections explain the flow, intent, formulas and limitations.'''),
+('12. Doctor dan custom appearance', '12. Doctor and custom appearance', '''Doctor memakai public/models/characters/Doctor.glb. Config menempatkannya di inner-s dengan scale 0.42, tinggi sekitar 0.75 world unit, speed dasar 0.65, labelHeight 0.85 dan animationTimeScale 1. Semua animasi memakai loop. Ini karakter ketiga selain Boby dan Duckey.
+
+### Motion dan kecepatan
+
+| Clip | Durasi | Multiplier | Gerakan |
+| --- | --- | --- | --- |
+| Walk | 1.07 s | 1 | Jalan, 0.65 world unit/detik; default |
+| Idle | 3.20 s | 0 | Berhenti di tempat; clip Idle tetap diputar |
+| Run | 0.73 s | 2 | Lari, 1.30 world unit/detik |
+| Wave | 2.40 s | 1 | Melambaikan tangan sambil bergerak 0.65 world unit/detik |
+
+Urutan config adalah Walk -> Idle -> Run -> Wave -> Walk. Klik pertama hanya fokus; klik selanjutnya melakukan cycle. Idle berbeda dari Static Pose: Idle adalah animation clip aktif, sedangkan posisi jalannya tidak bertambah. Pause walk menghentikan perpindahan dan playback semua karakter. Back, fokus ulang dan switch POV tidak mereset pilihan motion.
+
+asset.motions berisi clip, label dan speedMultiplier. PathCharacter menghitung movementSpeed = speed * speedMultiplier untuk road graph maupun fallback path. characterMotionIndices menyimpan index per ID. cycleCharacterMotion maju satu index dengan modulo; setCharacterMotion dipakai dropdown dan menolak index non-integer/di luar rentang. Kedua input memakai state yang sama agar tidak saling bertentangan.
+
+### Panel kustomisasi
+
+DoctorCustomizationPanel hanya dipasang saat followedCharacterId bernilai doctor. Desktop >900px menampilkan panel 320px di kanan; layar kecil menampilkan panel bawah dengan max-height 36dvh dan scroll. Dropdown movement memilih clip, sementara field appearance mengubah state secara langsung. Panel berbahasa Inggris, label input terhubung via useId dan checkbox dapat diakses dengan keyboard.
+
+| Kontrol | Pilihan |
+| --- | --- |
+| Hairstyle | Side part atau Bald |
+| Hair color | Original, Espresso, Soft black, Chestnut, Blonde, Silver |
+| Coat color | Original, Ivory, Sea green, Navy, Lavender |
+| Shirt color | Original, Powder blue, Rose, Cream, Sage |
+| Wear tie / Stethoscope / ID badge | Tampilkan atau sembunyikan aksesori |
+| Reset appearance | Warna Original, Side part, ketiga aksesori aktif |
+
+Hair color dinonaktifkan saat Bald tetapi pilihan warnanya tidak dibuang. Bald menyembunyikan mesh rambut yang ada, bukan memasang asset baru. Reset appearance tidak mengganti motion, POV atau pause. State bertahan setelah keluar fokus, sampai refresh; tidak dipersist ke localStorage/backend. Status bawah follow Doctor digantikan panel ini agar tidak bertumpuk; popover di atas tetap hanya tombol switch POV.
+
+### Alur data dan material
+
+![Alur custom appearance Doctor](assets/chapter2-doctor-appearance.png)
+
+1. DoctorCustomizationPanel memanggil updateDoctorAppearance atau setCharacterMotion pada store.
+2. doctorAppearance berisi hairstyle, hairColor, coatColor, shirtColor, wearTie, wearStethoscope dan wearBadge. Reset meng-copy defaultDoctorAppearance.
+3. DoctorModel berlangganan appearance dan memakai useMemo untuk memanggil doctorMeshAppearance.
+4. config/doctorAppearance.ts memetakan node hasil GLTFLoader ke override color/visible. Nama diekspor GLB mengandung spasi; loader menormalisasikannya menjadi underscore.
+5. Model menerima meshAppearance dan menjalankan applyMeshAppearance pada hasil SkeletonUtils.clone, bukan scene cache asli.
+6. applyMeshAppearance menelusuri Mesh; menyimpan material/visibility awal; lalu hanya meng-clone MeshStandardMaterial pada bagian yang warnanya diganti.
+7. Doctor memiliki satu material satin dan satu atlas swatch untuk semua mesh. Pada material salinan, map diatur null dan color diisi warna palette, sehingga hasil tidak sekadar tint warna atlas. Bagian lain tetap memakai atlas asli; tekstur/geometry/rig tidak diubah.
+8. Saat warna berubah/unmount, cleanup memulihkan material/visibility dan dispose material salinan saja. Original mengembalikan material/atlas asli. Perubahan appearance tidak me-restart motion karena effect animasi memiliki dependency terpisah.
+
+| Kelompok | Nama node setelah GLTFLoader |
+| --- | --- |
+| Hair | Hair_•_side_part |
+| Coat + lapels + sleeves | Lab_coat_•_open_front, Lapels_and_welts, SleeveL, SleeveR |
+| Shirt | Shirt_•_powder_blue |
+| Tie | Tie_•_navy |
+| Stethoscope | Stethoscope |
+| Badge | ID_•_medical_staff |
+
+Jas mencakup empat mesh agar badan, kerah dan kedua lengan tidak berbeda warna. Model umum tetap dapat digunakan Boby/Duckey; hanya DoctorModel yang memasang override Doctor.
+
+### Framing kamera untuk panel
+
+IslandCamera memakai PerspectiveCamera.setViewOffset, bukan memutar lookAt menjauhi Doctor. Offset desktop ditargetkan 184px ke kanan pada proyeksi agar Doctor tampak di kiri. Layar kecil memakai offset Y sebesar 19% tinggi viewport agar karakter terlihat di atas panel. Offset dihaluskan dengan 1-exp(-6*min(delta,0.05)); reduced motion langsung ke nilai akhir. Keluar fokus mengembalikan offset menuju nol. Follow dan switch POV tetap berjalan selama mengedit.
+
+### Ekspresi wajah dan batasan asset
+
+Hasil inspeksi Doctor.glb: 16 mesh, satu material, satu atlas, 4 animation clip. Mesh ekspresi yang tersedia hanya Expression • neutral; tidak ada morph target, channel animasi weights, atau tulang wajah seperti jaw/eye/brow. Head/Neck hanya tulang orientasi kepala. Karena itu dropdown Happy/Surprised belum tersedia; gambar referensi tidak membuktikan ekspresi tersebut ikut diekspor ke GLB. Untuk menambahkannya, sediakan mesh ekspresi alternatif atau morph target/rig wajah lalu ekspor ulang.
+
+Pemeriksaan Boby menemukan 6 mesh/6 material tanpa tekstur; warna per bagian memungkinkan, tetapi panel custom belum diimplementasikan dan pemetaan bagian perlu inspeksi visual. Duckey hanya 1 mesh/1 material bertekstur; warna bagian tertentu memerlukan perubahan tekstur atau pemisahan mesh. Keduanya tidak memiliki morph target.
+
+### Panduan pengembangan dan verifikasi
+
+Untuk menambah warna, tambahkan value/label/color ke palette terkait di config/doctorAppearance.ts. Untuk aksesori baru, ekspor mesh terpisah, cek nama setelah loader, perluas DoctorAppearance/default/doctorParts/doctorMeshAppearance, lalu tambahkan kontrol panel dan pemeriksaan GLB. Jangan mengubah material cache secara langsung. Perubahan source harus diikuti regenerasi appendix/hash.
+
+```sh
+node scripts/inspect-assets.mjs --doctor
+node --experimental-strip-types scripts/check-doctor-appearance.mjs
+```
+
+check-doctor-appearance memakai GLB asli tanpa decode tekstur browser: memeriksa mesh skinned yang ditarget, konsistensi warna jas/lengan, isolasi atlas dan instance kedua, toggle aksesori, playback keempat clip, cleanup dispose dan restorasi Original. Test tidak membuktikan framing visual atau warna final di layar. Uji manual: pilih Sea green/Rose/Bald, toggle aksesori, kembalikan Original, keluar/fokus ulang, reset saat Run, ganti POV, Pause/Resume dan resize desktop/mobile. Ekspresi wajah tidak ditambahkan karena data belum tersedia.''', '''Doctor uses public/models/characters/Doctor.glb. Configuration starts at inner-s with scale 0.42, approximately 0.75 world-unit height, base speed 0.65, labelHeight 0.85 and animationTimeScale 1. All clips loop. Doctor is the third character alongside Boby and Duckey.
+
+### Motion and speed
+
+| Clip | Duration | Multiplier | Movement |
+| --- | --- | --- | --- |
+| Walk | 1.07 s | 1 | Walking at 0.65 world units/second; default |
+| Idle | 3.20 s | 0 | Stays in place while the Idle clip keeps playing |
+| Run | 0.73 s | 2 | Runs at 1.30 world units/second |
+| Wave | 2.40 s | 1 | Waves while moving at 0.65 world units/second |
+
+Configuration order is Walk -> Idle -> Run -> Wave -> Walk. First click only focuses; subsequent clicks cycle motion. Idle differs from Static Pose: its clip plays while road position stops advancing. Pause walk stops movement and playback for all characters. Back, refocusing and POV switching preserve motion selection.
+
+asset.motions contains clip, label and speedMultiplier. PathCharacter computes movementSpeed = speed * speedMultiplier for both road-graph and fallback-path movement. characterMotionIndices stores an index per ID. cycleCharacterMotion advances it with modulo; setCharacterMotion serves the dropdown and rejects non-integer/out-of-range indices. Both inputs share the same state.
+
+### Customization panel
+
+DoctorCustomizationPanel mounts only when followedCharacterId is doctor. Desktop >900px places a 320px panel on the right; smaller screens use a scrollable bottom panel with max-height 36dvh. Movement selects a clip; appearance fields update state directly. The English UI uses useId for connected input labels and keyboard-accessible checkboxes.
+
+| Control | Choices |
+| --- | --- |
+| Hairstyle | Side part or Bald |
+| Hair color | Original, Espresso, Soft black, Chestnut, Blonde, Silver |
+| Coat color | Original, Ivory, Sea green, Navy, Lavender |
+| Shirt color | Original, Powder blue, Rose, Cream, Sage |
+| Wear tie / Stethoscope / ID badge | Show or hide accessories |
+| Reset appearance | Original colors, Side part, all three accessories enabled |
+
+Hair color is disabled for Bald but retains its selected value. Bald hides the existing hair mesh rather than loading another asset. Reset appearance preserves motion, POV and pause. Settings survive leaving focus until refresh; they are not persisted to localStorage/backend. This panel replaces Doctor's bottom follow status to avoid overlap; the overhead popover still contains only the POV switch.
+
+### Data and material flow
+
+![Doctor appearance flow](assets/chapter2-doctor-appearance.png)
+
+1. DoctorCustomizationPanel calls store updateDoctorAppearance or setCharacterMotion.
+2. doctorAppearance holds hairstyle, hairColor, coatColor, shirtColor, wearTie, wearStethoscope and wearBadge. Reset copies defaultDoctorAppearance.
+3. DoctorModel subscribes to appearance and calls doctorMeshAppearance through useMemo.
+4. config/doctorAppearance.ts maps GLTFLoader node names into color/visible overrides. Exported GLB names contain spaces; the loader normalizes them into underscores.
+5. Model receives meshAppearance and calls applyMeshAppearance on its SkeletonUtils.clone instance, not the cached original scene.
+6. applyMeshAppearance traverses Mesh objects, stores original material/visibility, and clones only MeshStandardMaterial instances that need recoloring.
+7. Doctor shares one satin material and one swatch atlas across meshes. Each recolored material copy sets map=null and assigns the palette color, rather than merely tinting an atlas swatch. Other parts retain the original atlas; texture, geometry and rig remain unchanged.
+8. On changes/unmount, cleanup restores materials/visibility and disposes only copied materials. Original restores the exact original material/atlas. Appearance edits do not restart motion because animation effects have separate dependencies.
+
+| Group | Node names after GLTFLoader |
+| --- | --- |
+| Hair | Hair_•_side_part |
+| Coat + lapels + sleeves | Lab_coat_•_open_front, Lapels_and_welts, SleeveL, SleeveR |
+| Shirt | Shirt_•_powder_blue |
+| Tie | Tie_•_navy |
+| Stethoscope | Stethoscope |
+| Badge | ID_•_medical_staff |
+
+Coat covers four meshes so the body, lapels and both sleeves match. The shared Model remains usable by Boby/Duckey; only DoctorModel installs Doctor's overrides.
+
+### Camera composition for the panel
+
+IslandCamera uses PerspectiveCamera.setViewOffset rather than turning lookAt away from Doctor. Desktop projection targets a 184px horizontal offset so Doctor appears on the left. Small screens use a vertical offset of 19% viewport height to place the character above the panel. Smoothing uses 1-exp(-6*min(delta,0.05)); reduced motion applies the final value immediately. Leaving focus moves the offset toward zero. Follow and POV switching continue while editing.
+
+### Facial expressions and asset limits
+
+Doctor.glb inspection found 16 meshes, one material, one atlas and 4 animation clips. The only expression mesh is Expression • neutral. There are no morph targets, animation weight channels or facial bones such as jaw/eye/brow. Head/Neck control head orientation only. Happy/Surprised controls are therefore unavailable; reference artwork does not prove those expressions were exported. Add alternate expression meshes or morph targets/a facial rig and re-export to support them.
+
+Boby inspection found 6 meshes/6 materials without textures, making per-part color changes possible, but no customization panel has been implemented and visual part mapping is still needed. Duckey has only 1 textured mesh/material; independent part colors need texture editing or mesh separation. Neither asset has morph targets.
+
+### Extension and verification
+
+To add colors, extend the relevant palette's value/label/color entries in config/doctorAppearance.ts. To add accessories, export separate meshes, inspect loader names, extend DoctorAppearance/default/doctorParts/doctorMeshAppearance, then add panel controls and GLB checks. Never mutate cached materials directly. Source edits require appendix/hash regeneration.
+
+```sh
+node scripts/inspect-assets.mjs --doctor
+node --experimental-strip-types scripts/check-doctor-appearance.mjs
+```
+
+check-doctor-appearance loads the real GLB without browser texture decoding: it checks targeted skinned meshes, matching coat/sleeve colors, atlas and second-instance isolation, accessory visibility, all four clips, disposal cleanup and Original restoration. It does not prove visual framing or final on-screen colors. Manual checks: select Sea green/Rose/Bald, toggle accessories, restore Original, leave/refocus, reset during Run, switch POV, Pause/Resume and resize desktop/mobile. Facial expression controls were not added because the required data is absent.'''),
+('13. Catatan perubahan Chapter 2', '13. Chapter 2 revision history', '''| Revisi | Tanggal | Perubahan |
+| --- | --- | --- |
+| 2.0 | 13 Desember 2026 | Kategori, pemetaan 9 gedung, fokus/lighting/deskripsi, sudut visibilitas, follow karakter, transisi masuk/keluar, switch POV |
+| 2.1 | 15 Desember 2026 | Doctor sebagai karakter ketiga, motion Walk/Idle/Run/Wave, multiplier kecepatan, panel custom appearance, state dan material override terisolasi, reset appearance, framing panel, label kantor English, hasil inspeksi ekspresi dan Boby/Duckey |
+
+Versi 2.1 tetap berada dalam Chapter 2. Source snapshot, manifest, diagram, verifikasi dan kedua bahasa diperbarui bersama. Chapter 1 tidak diubah. Fitur mobile React Native/negara-kota yang sempat dibahas belum diimplementasikan di web ini.''', '''| Revision | Date | Changes |
+| --- | --- | --- |
+| 2.0 | 13 December 2026 | Categories, 9-building mapping, focus/lighting/details, visibility angles, character follow, entry/exit transitions, POV switch |
+| 2.1 | 15 December 2026 | Doctor as third character, Walk/Idle/Run/Wave, speed multipliers, custom appearance panel, isolated state/material overrides, appearance reset, panel framing, English office labels, facial-expression and Boby/Duckey inspection findings |
+
+Version 2.1 remains within Chapter 2. Source snapshot, manifest, diagrams, verification and both languages are updated together. Chapter 1 remains unchanged. The discussed React Native/country-city mobile concept has not been implemented in this web app.'''),
+('14. Lampiran source snapshot', '14. Source snapshot appendix', '''Source berikut adalah salinan aktual saat dokumentasi dibuat. Setiap blok memiliki nomor baris dan hash SHA-256 untuk menelusuri perubahan. Ini bukan kode tambahan yang perlu disalin kembali ke aplikasi. Pembahasan pada bagian sebelumnya menjelaskan alur, alasan, rumus dan batasannya.''', '''The following is the actual source at documentation generation time. Each block has line numbers and a SHA-256 hash for traceability. It is not additional code to paste into the app. Earlier sections explain the flow, intent, formulas and limitations.'''),
 ]
 
 files = [
+('types/island.ts','Kontrak motions, asset dan karakter reusable.','Reusable motion, asset and character contracts.'),
+('config/island.ts','Konfigurasi tiga karakter, motion Doctor dan multiplier gerak.','Three-character configuration, Doctor clips and speed multipliers.'),
+('config/doctorAppearance.ts','Palette, default appearance dan pemetaan mesh Doctor.','Palettes, appearance defaults and Doctor mesh mapping.'),
+('components/island/DoctorCustomizationPanel.tsx','Kontrol movement/appearance responsive dan reset.','Responsive movement/appearance controls and reset.'),
+('components/three/DoctorModel.tsx','Adapter state appearance ke override Model.','Adapts appearance state into Model overrides.'),
+('components/three/Model.tsx','Clone rigged GLB, playback clip dan effect appearance terpisah.','Clones rigged GLB, plays clips and isolates appearance effects.'),
+('lib/meshAppearance.ts','Material per-instance, toggle mesh dan cleanup.','Instance materials, mesh visibility and cleanup.'),
+('scripts/inspect-assets.mjs','Inspeksi geometri dan animation clip termasuk --doctor.','Geometry and clip inspection, including --doctor.'),
+('scripts/check-doctor-appearance.mjs','Verifikasi appearance pada geometri/rig GLB asli.','Validates appearance against actual GLB geometry/rig.'),
 ('types/building.ts','Kontrak kategori dan anchor gedung; All hanya filter.','Building categories/anchors; All is filter-only.'),
 ('config/buildingCategories.ts','Daftar ID dan label menu.','Menu IDs and labels.'),
 ('config/buildings.ts','Sembilan gedung, kategori dan referensi roof mesh.','Nine buildings, categories and roof mesh references.'),
@@ -326,7 +498,7 @@ package = json.loads((ROOT/'package.json').read_text())
 manifest=[]
 for lang in ['id','en']:
     en=lang=='en'
-    parts=['# Tech Island - Chapter 2', 'Version 2.0 | 13 December 2026 | '+('English' if en else 'Bahasa Indonesia'),
+    parts=['# Tech Island - Chapter 2', 'Version 2.1 | 15 December 2026 | '+('English' if en else 'Bahasa Indonesia'),
            ('Building exploration and cinematic character cameras. Source-based guide and developer handoff.' if en else 'Eksplorasi gedung dan kamera karakter. Panduan berbasis source untuk handoff developer.')]
     for index,(idtitle,entitle,idbody,enbody) in enumerate(sections):
         parts += ['## '+(entitle if en else idtitle), enbody if en else idbody]
@@ -340,13 +512,21 @@ for lang in ['id','en']:
             parts.append('\n'.join(table))
         if index==8:
             parts.append('\n'.join(['| File | '+('Responsibility' if en else 'Tanggung jawab')+' |','| --- | --- |'] + [f'| {path} | {english if en else indo} |' for path,indo,english in files]))
-        if index==11:
+        if index==13:
             for path,indo,english in files:
                 raw=(ROOT/path).read_bytes(); source=raw.decode(); digest=hashlib.sha256(raw).hexdigest()
                 if not en: manifest.append({'path':path,'sha256':digest,'lines':len(source.splitlines())})
                 parts += ['### '+path, english if en else indo, 'SHA-256: '+digest,
                           '```'+('ts' if path.endswith(('.ts','.tsx')) else 'js'),
-                          '\n'.join(f'{i:03}  {line}' for i,line in enumerate(source.splitlines(),1)), '```']
+                          '\n'.join(f'{i:03}  {line}'.rstrip() for i,line in enumerate(source.splitlines(),1)), '```']
     (DOCS/f'tech-island-chapter-2.{lang}.md').write_text('\n\n'.join(parts)+'\n')
-(DOCS/'chapter-2-source-manifest.json').write_text(json.dumps({'chapter':2,'version':'2.0','date':'2026-12-13','files':manifest},indent=2)+'\n')
+assets=[]
+for filename in ['Doctor.glb', 'pinguin_boby.glb', 'duck_walk_free.glb']:
+    path=ROOT/'public/models/characters'/filename
+    raw=path.read_bytes(); size=struct.unpack_from('<I',raw,12)[0]; gltf=json.loads(raw[20:20+size])
+    assets.append({'path':str(path.relative_to(ROOT)), 'sha256':hashlib.sha256(raw).hexdigest(),
+                   'meshes':len(gltf.get('meshes',[])), 'materials':len(gltf.get('materials',[])),
+                   'morphTargets':sum(len(p.get('targets',[])) for m in gltf.get('meshes',[]) for p in m['primitives']),
+                   'animations':[a.get('name') for a in gltf.get('animations',[])]})
+(DOCS/'chapter-2-source-manifest.json').write_text(json.dumps({'chapter':2,'version':'2.1','date':'2026-12-15','files':manifest,'assets':assets},indent=2)+'\n')
 print('Generated Chapter 2 ID/EN Markdown and source manifest.')

@@ -23,6 +23,7 @@ export function IslandCamera() {
   const followEntry = useRef({ progress: 1, position: new Vector3(), target: new Vector3(), lift: 0 });
   const entryTarget = useRef(new Vector3());
   const [isPressed, setIsPressed] = useState(false);
+  const manualView = useRef(false);
   const resetKey = useIslandStore((state) => state.cameraResetKey);
   const focusedId = useIslandStore((state) => state.focusedBuildingId);
   const followedId = useIslandStore((state) => state.followedCharacterId);
@@ -214,31 +215,41 @@ export function IslandCamera() {
 
   useEffect(() => {
     const canvas = get().gl.domElement;
-    const pointers = new Set<number>();
+    const pointers = new Map<number, { x: number; y: number }>();
     const press = (event: PointerEvent) => {
-      pointers.add(event.pointerId);
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       setIsPressed(true);
+      if (controls.current) controls.current.autoRotate = false;
+    };
+    const move = (event: PointerEvent) => {
+      const start = pointers.get(event.pointerId);
+      if (!start || (start.x === event.clientX && start.y === event.clientY)) return;
+      // Latch before OrbitControls handles the drag: releasing the pointer must
+      // not restart the automatic orbit and shift the user's final framing.
+      manualView.current = true;
       if (controls.current) controls.current.autoRotate = false;
     };
     const release = (event: PointerEvent) => {
       pointers.delete(event.pointerId);
       setIsPressed(pointers.size > 0);
       const state = useIslandStore.getState();
-      if (controls.current) controls.current.autoRotate = pointers.size === 0 && !state.focusedBuildingId && !state.followedCharacterId && !transitioning.current;
+      if (controls.current) controls.current.autoRotate = !manualView.current && pointers.size === 0 && !state.focusedBuildingId && !state.followedCharacterId && !transitioning.current;
     };
     const reset = () => {
       pointers.clear();
       setIsPressed(false);
       const state = useIslandStore.getState();
-      if (controls.current) controls.current.autoRotate = !state.focusedBuildingId && !state.followedCharacterId && !transitioning.current;
+      if (controls.current) controls.current.autoRotate = !manualView.current && !state.focusedBuildingId && !state.followedCharacterId && !transitioning.current;
     };
     // Capture also handles presses on characters that stop R3F propagation.
     canvas.addEventListener("pointerdown", press, true);
+    window.addEventListener("pointermove", move, true);
     window.addEventListener("pointerup", release, true);
     window.addEventListener("pointercancel", release, true);
     window.addEventListener("blur", reset);
     return () => {
       canvas.removeEventListener("pointerdown", press, true);
+      window.removeEventListener("pointermove", move, true);
       window.removeEventListener("pointerup", release, true);
       window.removeEventListener("pointercancel", release, true);
       window.removeEventListener("blur", reset);
@@ -247,9 +258,10 @@ export function IslandCamera() {
 
   useFrame((_, delta) => {
     if (!controls.current) return;
-    controls.current.autoRotate = !focusActive && !isPressed && !transitioning.current;
+    controls.current.autoRotate = !manualView.current && !focusActive && !isPressed && !transitioning.current;
     controls.current.enabled = !focusActive && !transitioning.current;
-    controls.current.enableDamping = !focusActive && !transitioning.current;
+    // Manual drag stops immediately; do not retain rotational inertia.
+    controls.current.enableDamping = false;
     // Front-follow needs an almost horizontal view. Keep that range while
     // returning too, so OrbitControls does not snap back to the map tilt.
     controls.current.maxPolarAngle = followedId || transitioning.current ? Math.PI / 2 - 0.03 : Math.PI / 2.5;
@@ -303,6 +315,7 @@ export function IslandCamera() {
   }, -0.5);
 
   useEffect(() => {
+    manualView.current = false;
     const camera = overviewCamera.current;
     camera.position.set(...cameraConfig.position);
     if ("zoom" in camera) camera.zoom = cameraConfig.zoom;
@@ -311,5 +324,7 @@ export function IslandCamera() {
     controls.current?.update();
   }, [get, resetKey]);
 
-  return <OrbitControls ref={controls} camera={overviewControlsCamera} makeDefault enabled={!focusActive} autoRotate={!isPressed && !focusActive} autoRotateSpeed={-0.22} enableDamping={!focusActive} dampingFactor={0.08} target={cameraConfig.target} minZoom={cameraConfig.minZoom} maxZoom={cameraConfig.maxZoom} minPolarAngle={Math.PI / 5} maxPolarAngle={followedId ? Math.PI / 2 - 0.03 : Math.PI / 2.5} />;
+  // The frame callback owns autoRotate so React rerenders cannot re-enable it
+  // between pointer release and the next frame after a manual drag.
+  return <OrbitControls ref={controls} camera={overviewControlsCamera} makeDefault enabled={!focusActive} autoRotate={false} autoRotateSpeed={-0.22} enableDamping={false} rotateSpeed={cameraConfig.rotateSpeed} target={cameraConfig.target} minZoom={cameraConfig.minZoom} maxZoom={cameraConfig.maxZoom} minPolarAngle={Math.PI / 5} maxPolarAngle={followedId ? Math.PI / 2 - 0.03 : Math.PI / 2.5} />;
 }

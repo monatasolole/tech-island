@@ -30,7 +30,7 @@ index aktif per karakter ada di `characterMotionIndices` Zustand. Idle tidak
 memakai Static Pose: hanya kecepatan perpindahannya yang nol, clip tetap berjalan.
 Boby/Duckey tetap memakai toggle Walking/Static. Pemeriksaan asset tersedia lewat
 `node scripts/inspect-assets.mjs --doctor`. Framing/orientasi visual Doctor perlu
-ditinjau di browser. Dokumentasi Chapter 2 tetap snapshot sebelum penambahan Doctor.
+ditinjau di browser. Dokumentasi Chapter 2 revisi 2.1 mencakup Doctor dan custom appearance.
 
 Saat Doctor difokuskan, `DoctorCustomizationPanel` tampil di kanan (viewport >900px)
 atau sebagai panel bawah pada layar kecil. Dropdown animasi mengatur state yang sama
@@ -79,10 +79,17 @@ Dependency mengikuti interactive-gallery: Next.js, React, Three.js, React Three 
 
 ## Komponen reusable
 
+Rotasi kamera manual memakai `cameraConfig.rotateSpeed = 1.6` (1,6x sensitivitas
+default OrbitControls) dan `enableDamping = false`, sehingga drag lebih responsif
+dan tidak melambat bertahap setelah mouse dilepas. Auto-rotate berjalan perlahan
+sebelum interaksi drag pertama. Setelah drag/geser manual, posisi akhir dipertahankan
+dan auto-rotate tidak menyala kembali saat release. Reset view memulihkan view
+default dan mengaktifkan auto-rotate lagi; transisi fokus tetap memakai GSAP.
+
 ### Building categories
 
 `config/buildings.ts` memetakan 9 bangunan dari referensi: Pallapa University,
-Monata University, Adella University (Campus); Kantor Imigrasi, Kantor Kependudukan
+Monata University, Adella University (Campus); Immigration Office, Population Registry Office
 (Public Service); Electronic Store, Audio Store, Furniture Store, Shoes Store (Store).
 `position` adalah anchor dunia di atas atap setelah transform map, sedangkan
 `roofMesh` menyimpan referensi mesh sumber pengukuran. Nama dan kategori dapat

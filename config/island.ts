@@ -84,4 +84,5 @@ export const cameraConfig = {
   zoom: 85,
   minZoom: 12,
   maxZoom: 220,
+  rotateSpeed: 1.6,
 };
